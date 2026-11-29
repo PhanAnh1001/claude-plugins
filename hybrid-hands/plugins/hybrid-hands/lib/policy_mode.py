@@ -16,7 +16,7 @@ from hand_ext.session_profile import SESSION_SOURCE, load_with_session
 from disk_reminder import disk_reminder
 
 AGENTS_REFERENCE = "Xem AGENTS.md mục Phạm vi và vai trò / Luật dữ liệu chung."
-PROFILES_HELP = ("Bốn profile: claude-mono (mọi vai Claude v1), claude-mono-v2 (mọi vai Claude v2), gpt-mono (mọi vai GPT/Codex, chrome Claude), "
+PROFILES_HELP = ("Năm profile: claude-mono (mọi vai Claude v1), claude-mono-v2 (mọi vai Claude v2), gpt-mono (GPT v1.0: Sol 6.1 high/low, collect Terra, chrome Claude), gpt-mono-v1.1 (GPT v1.1: brain Sol 6.2 high, code Sol 6.2 medium; tài khoản GPT vẫn v1), "
                  "hybrid (gpt-mono + super brain Claude v2 mở brain Sol bằng side-session).")
 HYBRID = "hybrid"
 ROLE_ENV = "HYBRID_HANDS_ROLE"  # do `side-session start` đặt cho phiên nó mở

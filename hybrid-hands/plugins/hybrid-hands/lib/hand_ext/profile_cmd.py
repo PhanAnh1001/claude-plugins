@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import sys
@@ -24,6 +25,7 @@ GUARDED_BACKEND = "claude-v1"  # chỉ v1 có guard ngày (giữ ≥8%/ngày)
 
 def register(sub) -> None:
     parser = sub.add_parser("profile", help="xem/đặt profile vai của repo")
+    parser.add_argument("--target", help="xem profile đích, giữ ghi đè cấu hình và bỏ qua profile phiên")
     actions = parser.add_subparsers(dest="profile_action")
     setter = actions.add_parser("set")
     setter.add_argument("name", help=", ".join(PROFILE_NAMES))
@@ -39,6 +41,7 @@ def register(sub) -> None:
 
 def add_pick_flags(pick) -> None:
     pick.add_argument("--role", choices=PICK_ROLES)
+    pick.add_argument("--target", help="resolve vai theo profile đích, giữ caller và guard")
     pick.add_argument("--tier", type=int, choices=TIER_CHOICES)
 
 
@@ -60,8 +63,12 @@ def _config_profile(result) -> tuple[str, str]:
 def _show(args) -> int:
     key = session_profile.session_key(os.environ)
     base = load_shared(_cwd(args))
-    result = session_profile.load_with_session(_cwd(args), os.environ)
+    target = getattr(args, "target", None)
+    result = copy.deepcopy(base) if target else session_profile.load_with_session(_cwd(args), os.environ)
     try:
+        if target:
+            result.effective[PROFILE_KEY] = normalize_profile(target)
+            result.sources[PROFILE_KEY] = "target"
         profile = active_profile(result.effective)
         table = profile_table(result.effective)
     except ProfileError as exc:
@@ -161,8 +168,12 @@ def _day_guard(cfg, backend: str) -> Optional[str]:
 
 def pick_role(cfg, args) -> int:
     from .native import role_native
-    effective = session_profile.load_with_session(_cwd(args) or cfg.root, os.environ).effective
+    target = getattr(args, "target", None)
+    effective = (copy.deepcopy(load_shared(_cwd(args) or cfg.root).effective) if target else
+                 session_profile.load_with_session(_cwd(args) or cfg.root, os.environ).effective)
     try:
+        if target:
+            effective[PROFILE_KEY] = normalize_profile(target)
         spec = role_spec(effective, args.role, args.tier)
     except ProfileError as exc:
         print(f"pick: {exc}", file=sys.stderr)

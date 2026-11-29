@@ -37,6 +37,10 @@ _GPT_MONO = {
 }
 
 
+_GPT_MONO_V11 = copy.deepcopy(_GPT_MONO)
+_GPT_MONO_V11.update(brain=_cell("codex", "v1", "gpt-6.2-sol", "high"),
+                     code=_cell("codex", "v1", "gpt-6.2-sol", "medium"))
+
 def _claude_mono(account: str) -> dict:
     """Mọi vai Claude trên một tài khoản: opus cho brain/code, sonnet cho hai bậc thu thập."""
     low = _cell("claude", account, "claude-sonnet-5-5", "low")
@@ -55,6 +59,7 @@ DEFAULT_PROFILES = {
     CLAUDE_MONO: _claude_mono("v1"),
     "claude-mono-v2": _claude_mono("v2"),
     "gpt-mono": _GPT_MONO,
+    "gpt-mono-v1.1": _GPT_MONO_V11,
     "hybrid": {**_GPT_MONO, "super": _cell("claude", "v2", "claude-opus-5-5", "high")},
 }
 
@@ -63,7 +68,7 @@ class ProfileError(ValueError):
     """Missing/unknown profile or an invalid role cell; message names the config key."""
 
 
-SPELLINGS = "claude-mono [v1|v2], claude-mono-v1, claude-mono-v2, gpt-mono, hybrid"
+SPELLINGS = "claude-mono [v1|v2], claude-mono-v1, claude-mono-v2, gpt-mono, gpt-mono-v1.0, gpt-mono-v1.1, hybrid"
 
 
 def normalize_profile(name: str, account: Optional[str] = None) -> str:

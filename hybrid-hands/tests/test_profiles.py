@@ -66,6 +66,31 @@ class ProfilesTest(unittest.TestCase):
                 normalize_profile(bad)
             self.assertIn('claude-mono [v1|v2]', str(ctx.exception))
 
+    def test_gpt_versions_full_values_and_isolation(self):
+        from hand_ext.profiles import DEFAULT_PROFILES
+        from copy import deepcopy
+        old = deepcopy(DEFAULT_PROFILES['gpt-mono'])
+        hybrid = deepcopy(DEFAULT_PROFILES['hybrid'])
+        cfg = self.cfg(repo_data={'profile': 'gpt-mono-v1.1'})
+        table = profile_table(cfg)
+        for role, model, effort in [('brain', 'gpt-6.2-sol', 'high'), ('code', 'gpt-6.2-sol', 'medium'),
+                                    ('collect.1', 'gpt-6.1-terra', 'low'), ('collect.2', 'gpt-6.1-terra', 'low')]:
+            self.assertEqual(tuple(table[role][k] for k in ('provider', 'account', 'model', 'effort')),
+                             ('codex', 'v1', model, effort))
+        self.assertNotIn('super', table)
+        for tier, effort in [(1, 'low'), (2, 'medium')]:
+            self.assertEqual(tuple(table[f'chrome.{tier}'][k] for k in ('provider', 'account', 'model', 'effort')),
+                             ('claude', 'v2', 'claude-sonnet-5-5', effort))
+        newer = DEFAULT_PROFILES['gpt-mono-v1.1']
+        self.assertIsNot(newer['chrome']['1'], DEFAULT_PROFILES['gpt-mono']['chrome']['1'])
+        table['chrome.1']['model'] = 'changed'
+        self.assertEqual(DEFAULT_PROFILES['gpt-mono'], old)
+        self.assertEqual(DEFAULT_PROFILES['hybrid'], hybrid)
+        cfg = self.cfg(repo_data={'profile': 'gpt-mono-v1.0', 'profiles': {'gpt-mono': {'brain': {'effort': 'medium'}}}})
+        self.assertEqual(normalize_profile('gpt-mono-v1.0'), 'gpt-mono')
+        self.assertEqual(role_spec(cfg, 'brain')['effort'], 'medium')
+        self.assertEqual(role_spec(cfg, 'brain')['model'], 'gpt-6.1-sol')
+
     def test_errors(self):
         cases = [({}, 'brain', 'hand-ext profile set'),
                  ({'profile': 'lạ'}, 'brain', 'claude-mono'),

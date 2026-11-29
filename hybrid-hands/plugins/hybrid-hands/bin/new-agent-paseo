@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Đổi profile hybrid-hands của repo sang gpt-mono, bật subagent native, rồi mở phiên Paseo
 # "main brain" ở tab MỚI cùng workspace — phiên độc lập, KHÔNG phải subagent.
-# Agent: gpt-v1 (vai brain của profile: gpt-6.1-sol high) | claude-v1 | claude-v2 (Opus high); thiếu --brain thì hiện menu chọn.
-# Dùng: new-agent-paseo [--brain gpt-v1|claude-v1|claude-v2] [--model M] [--effort E] [--workspace WKS_ID]
+# Agent: gpt-v1.0 (gpt-6.1-sol high) | gpt-v1.1 (gpt-6.2-sol high) | claude-v1 | claude-v2 (Opus high); thiếu --brain thì hiện menu chọn.
+# Dùng: new-agent-paseo [--brain gpt-v1.0|gpt-v1.1|claude-v1|claude-v2] [--model M] [--effort E] [--workspace WKS_ID]
 #                      [--context new|current --context-file FILE] [--prompt "..."] [--title "..."] [--cwd DIR] [--dry-run]
 # Context: new (mặc định, phiên mới không mang gì) | current (gửi kèm file bàn giao do phiên đang gọi viết).
 set -euo pipefail
@@ -49,22 +49,27 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-CHOICES="gpt-v1 (gpt-6.1-sol high) | claude-v1 (Opus high) | claude-v2 (Opus high)"
+CHOICES="gpt-v1.0 (gpt-6.1-sol high) | gpt-v1.1 (gpt-6.2-sol high) | claude-v1 (Opus high) | claude-v2 (Opus high)"
 if [ -z "$BRAIN_KIND" ]; then  # chưa chọn agent: hỏi ở terminal, không có terminal thì báo lựa chọn
-  [ -t 0 ] || die "chưa chọn agent; thêm --brain gpt-v1|claude-v1|claude-v2 ($CHOICES)"
+  [ -t 0 ] || die "chưa chọn agent; thêm --brain gpt-v1.0|gpt-v1.1|claude-v1|claude-v2 ($CHOICES)"
   echo "Chọn agent Paseo:" >&2
-  PS3="Số (1-3): "
-  select PICK in "GPT v1 — gpt-6.1-sol high" "Claude v1 — claude-opus-5-5 high" "Claude v2 — claude-opus-5-5 high"; do
-    case "$REPLY" in 1) BRAIN_KIND=gpt-v1; break ;; 2) BRAIN_KIND=claude-v1; break ;; 3) BRAIN_KIND=claude-v2; break ;; esac
+  PS3="Số (1-4): "
+  select PICK in "GPT v1.0 — gpt-6.1-sol high" "GPT v1.1 — gpt-6.2-sol high" "Claude v1 — claude-opus-5-5 high" "Claude v2 — claude-opus-5-5 high"; do
+    case "$REPLY" in 1) BRAIN_KIND=gpt-v1.0; break ;; 2) BRAIN_KIND=gpt-v1.1; break ;; 3) BRAIN_KIND=claude-v1; break ;; 4) BRAIN_KIND=claude-v2; break ;; esac
   done
   [ -n "$BRAIN_KIND" ] || die "chưa chọn agent"
 fi
 case "$BRAIN_KIND" in
-  gpt-v1|gpt|sol) BRAIN_KIND=gpt ;;
+  gpt-v1.0|gpt-v1|gpt|sol) BRAIN_KIND=gpt-v1.0 ;;
+  gpt-v1.1) ;;
   claude-v1|v1) BRAIN_KIND=claude-v1 ;;
   claude-v2|v2) BRAIN_KIND=claude-v2 ;;
-  *) die "--brain chỉ nhận gpt-v1, claude-v1 hoặc claude-v2 (nhận: $BRAIN_KIND)" ;;
+  *) die "--brain chỉ nhận gpt-v1.0, gpt-v1.1, claude-v1 hoặc claude-v2 (nhận: $BRAIN_KIND)" ;;
 esac
+TARGET_PROFILE=gpt-mono
+[ "$BRAIN_KIND" != gpt-v1.1 ] || TARGET_PROFILE=gpt-mono-v1.1
+PROMPT_NEW="${PROMPT_NEW//gpt-mono/$TARGET_PROFILE}"
+PROMPT_CURRENT="${PROMPT_CURRENT//gpt-mono/$TARGET_PROFILE}"
 # Context: kiểm trước khi ghi gì.
 case "$CONTEXT" in
   new) [ -z "$CONTEXT_FILE" ] || die "--context new không nhận --context-file" ;;
@@ -121,8 +126,8 @@ if [ "$DRY" != 1 ]; then
 fi
 
 # 1. Profile gpt-mono (lệnh chính thức của plugin, chỉ ghi khoá profile của repo).
-echo "== 1. Đổi profile sang gpt-mono"
-run "$HAND_EXT" profile set gpt-mono --cwd "$ROOT"
+echo "== 1. Đổi profile sang $TARGET_PROFILE"
+run "$HAND_EXT" profile set "$TARGET_PROFILE" --cwd "$ROOT"
 
 # 2. Bật subagent native: ext_hand.native.{claude,codex} = "auto" (giá trị hợp lệ: auto | off), giữ nguyên khoá khác.
 echo "== 2. Bật subagent native"
@@ -140,7 +145,7 @@ with open(path, "w") as f:
 PY
   # native xét theo phiên ĐANG GỌI: gọi từ phiên Claude thì vai code GPT báo "caller provider … different";
   # phiên brain mới đúng provider sẽ được native. Chỉ dừng khi lý do khác (guard chặn, cấu hình off…).
-  PICK="$("$HAND_EXT" pick --role code --cwd "$ROOT" --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["native"], d.get("native_reason") or "")')"
+  PICK="$("$HAND_EXT" pick --role code --target "$TARGET_PROFILE" --cwd "$ROOT" --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["native"], d.get("native_reason") or "")')"
   case "$PICK" in
     True*) ;;
     "False caller provider"*) echo "   native áp dụng ở phiên brain mới (phiên đang gọi khác provider với vai code)" ;;
@@ -151,15 +156,10 @@ fi
 # 3. Chọn model cho brain. gpt: đọc vai brain của profile (đọc thật cả khi dry-run; lệnh chỉ đọc).
 #    claude-v1/v2: Opus high trên đúng tài khoản Claude đó (provider Paseo claude-v1 / claude-v2).
 echo "== 3. Chọn brain ($BRAIN_KIND)"
-if [ "$BRAIN_KIND" = gpt ]; then
-  [ "$DRY" = 1 ] && echo "   (dry-run: đọc theo profile HIỆN TẠI vì chưa đổi sang gpt-mono)"
-  BRAIN="$("$HAND_EXT" profile --cwd "$ROOT" --json | python3 -c 'import json,sys; d=json.load(sys.stdin)["roles"]["brain"]; print(d["provider"], d["account"], d["model"], d["effort"])')"
+if [[ "$BRAIN_KIND" == gpt-* ]]; then
+  BRAIN="$("$HAND_EXT" profile --target "$TARGET_PROFILE" --cwd "$ROOT" --json | python3 -c 'import json,sys; d=json.load(sys.stdin)["roles"]["brain"]; print(d["provider"], d["account"], d["model"], d["effort"])')"
   read -r B_PROVIDER B_ACCOUNT B_MODEL B_EFFORT <<<"$BRAIN"
-  if [ "$DRY" = 1 ] && [ "$B_PROVIDER" != "codex" ]; then
-    echo "   profile hiện tại cho brain = $BRAIN; sau khi đổi gpt-mono sẽ là codex (mặc định gpt-6.1-sol high)"
-    B_PROVIDER=codex B_ACCOUNT=v1 B_MODEL=gpt-6.1-sol B_EFFORT=high
-  fi
-  [ "$B_PROVIDER" = "codex" ] || die "vai brain của gpt-mono không phải codex ($BRAIN)"
+  [ "$B_PROVIDER" = "codex" ] || die "vai brain của $TARGET_PROFILE không phải codex ($BRAIN)"
   case "$B_ACCOUNT" in
     v1) PASEO_PROVIDER="codex" ;;          # gói ChatGPT chính (~/.codex)
     *) die "chưa ánh xạ tài khoản GPT $B_ACCOUNT sang provider Paseo" ;;
@@ -173,7 +173,7 @@ B_MODEL="${OPT_MODEL:-$B_MODEL}"
 B_EFFORT="${OPT_EFFORT:-$B_EFFORT}"
 if [ -z "$TITLE" ]; then
   case "$BRAIN_KIND" in
-    gpt) TITLE="main brain sol $B_EFFORT" ;;
+    gpt-*) TITLE="main brain $BRAIN_KIND $B_MODEL $B_EFFORT" ;;
     *) TITLE="main brain opus $B_EFFORT (${BRAIN_KIND#claude-})" ;;
   esac
 fi

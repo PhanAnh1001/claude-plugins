@@ -4,7 +4,7 @@ Tóm tắt: làm đúng phạm vi brief, giữ luật dữ liệu và kiểm ch�
 
 ## Phạm vi và vai trò
 
-**Profile theo repo:** mỗi repo bắt buộc có khoá `profile` = `claude-mono` | `claude-mono-v2` | `gpt-mono` | `hybrid`; thiếu thì `hand-ext pick/run`, `side-session start` và hook báo lỗi kèm `hand-ext profile set <tên>`. Chỉ đặt profile sau khi người dùng chốt cho repo đó; đổi profile thì mở phiên mới. `hand-ext profile` in bảng vai hiệu lực và nguồn từng ô; ghi đè ô ở `profiles.<tên>.<vai>` (vai có bậc: `collect.1`, `collect.2`, `chrome.1`, `chrome.2`). Profile riêng phiên: `hand-ext profile session <tên>` (lệnh `/hybrid-hands:profile-session`) chỉ đổi profile cho phiên đang chạy, ưu tiên trên repo/global; phiên mới dùng profile cấu hình.
+**Profile theo repo:** mỗi repo bắt buộc có khoá `profile` = `claude-mono` | `claude-mono-v2` | `gpt-mono` (GPT v1.0) | `gpt-mono-v1.1` | `hybrid`; thiếu thì `hand-ext pick/run`, `side-session start` và hook báo lỗi kèm `hand-ext profile set <tên>`. Chỉ đặt profile sau khi người dùng chốt cho repo đó; đổi profile thì mở phiên mới. `hand-ext profile` in bảng vai hiệu lực và nguồn từng ô; ghi đè ô ở `profiles.<tên>.<vai>` (vai có bậc: `collect.1`, `collect.2`, `chrome.1`, `chrome.2`). Profile riêng phiên: `hand-ext profile session <tên>` (lệnh `/hybrid-hands:profile-session`) chỉ đổi profile cho phiên đang chạy, ưu tiên trên repo/global; phiên mới dùng profile cấu hình.
 
 | Vai | `claude-mono` | `claude-mono-v2` | `gpt-mono` | `hybrid` |
 |---|---|---|---|---|
@@ -13,6 +13,8 @@ Tóm tắt: làm đúng phạm vi brief, giữ luật dữ liệu và kiểm ch�
 | code | Claude v1 `claude-opus-5-5` low | Claude v2 `claude-opus-5-5` low | GPT `gpt-6.1-sol` low | như `gpt-mono` |
 | collect B1 / B2 | Claude v1 `claude-sonnet-5-5` low / medium | Claude v2 `claude-sonnet-5-5` low / medium | GPT `gpt-6.1-terra` low / low | như `gpt-mono` |
 | chrome B1 / B2 | Claude v1 `claude-sonnet-5-5` low / medium | Claude v2 `claude-sonnet-5-5` low / medium | Claude v2 `claude-sonnet-5-5` low / medium | như `gpt-mono` |
+
+**GPT theo phiên bản (29/11/2026):** bản cũ mang nhãn GPT v1.0, profile chuẩn `gpt-mono`; `gpt-mono-v1.0` là bí danh giữ tương thích. GPT v1.1 dùng `gpt-mono-v1.1`: brain `gpt-6.2-sol` high, code `gpt-6.2-sol` medium; collect Terra và chrome giữ bảng GPT v1.0. Tất cả GPT vẫn dùng account `v1`. Launcher nhận `--brain gpt-v1.0|gpt-v1.1`; `gpt-v1`, `gpt`, `sol` giữ bí danh v1.0. Nguồn và Social listening: chỉ dẫn trực tiếp chủ dự án ngày 29/11/2026, chưa đo hiệu năng.
 
 Đọc brief, AGENTS.md/CLAUDE.md ở thư mục áp dụng trước khi sửa. Brief thiếu PHẠM VI GHI hoặc ghi CHỈ ĐỌC thì chỉ đọc; không mở rộng phạm vi. Giữ thay đổi chưa commit của người khác; cùng file/phụ thuộc phải tuần tự. Không nạp luật của `dev-workflow/` cho công việc hybrid-hands không liên quan.
 

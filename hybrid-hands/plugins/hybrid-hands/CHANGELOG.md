@@ -2,6 +2,15 @@
 
 Lịch sử phát hành hybrid-hands, phiên bản mới nhất ở đầu.
 
+## 0.73.0 — 2026-11-29
+
+Tóm tắt: thêm lựa chọn GPT v1.1; bản cũ mang nhãn GPT v1.0, giữ tương thích cấu hình và bí danh.
+
+- Profile `gpt-mono-v1.1` sao chép sâu GPT v1.0, chỉ đổi brain thành `codex/v1/gpt-6.2-sol/high`, code thành `codex/v1/gpt-6.2-sol/medium`; collect Terra 6.1 low và Chrome giữ nguyên. Tài khoản GPT vẫn v1.
+- `gpt-mono-v1.0` chuẩn hoá thành `gpt-mono`, giữ overrides cũ. Launcher nhận `gpt-v1.0`/`gpt-v1.1`, giữ `gpt-v1`/`gpt`/`sol`; đọc profile đích và overrides bằng `profile --target`, bỏ qua profile phiên của caller, kể cả dry-run. Dry-run không ghi/mở agent; lỗi trước mở agent khôi phục cấu hình.
+- Cập nhật menu, help, skill và lệnh profile/launcher; thêm test giá trị model đầy đủ, alias, isolation, profile phiên, target, dry-run và rollback.
+- Nguồn và Social listening: chỉ dẫn trực tiếp của chủ dự án ngày 29/11/2026 và thiết kế GPT v1.1 đã duyệt cùng ngày; không có kết luận về tốc độ hay tiết kiệm.
+
 ## 0.72.0 — 2026-11-27
 
 - Profile mới `claude-mono-v2`: như `claude-mono` nhưng mọi vai dùng Claude tài khoản v2 (brain Opus high, code Opus low, collect/chrome Sonnet low/medium). `claude-mono` giữ nghĩa v1, alias `claude-mono-v1`. CLI nhận dạng `claude-mono v1|v2` (`hand-ext profile set claude-mono v2` ghi `claude-mono-v2`); `/hybrid-hands:profile set` hỏi 4 lựa chọn.

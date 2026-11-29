@@ -31,7 +31,7 @@ elif args[0] == "pick":
     print(json.dumps({"native": reason is None, "native_reason": reason or "native eligible"}))
 elif args[0] == "profile":
     print(json.dumps({"roles": {"brain": {"provider": "codex", "account": "v1",
-                                          "model": "gpt-6.1-sol", "effort": "high"}}}))
+                                          "model": os.environ.get("FAKE_MODEL", "gpt-6.2-sol" if "gpt-mono-v1.1" in args else "gpt-6.1-sol"), "effort": "high"}}}))
 """
 
 FAKE_PASEO = """#!/usr/bin/env python3
@@ -193,3 +193,79 @@ def test_context_current_without_file_fails_before_writing(env_setup) -> None:
     assert "--context-file" in result.stderr
     assert _cfg(root) == before
     assert not _calls(log, "paseo run")
+
+
+@pytest.mark.parametrize("choice,profile,model", [
+    ("gpt-v1.0", "gpt-mono", "gpt-6.1-sol"), ("gpt-v1", "gpt-mono", "gpt-6.1-sol"),
+    ("gpt", "gpt-mono", "gpt-6.1-sol"), ("sol", "gpt-mono", "gpt-6.1-sol"),
+    ("gpt-v1.1", "gpt-mono-v1.1", "gpt-6.2-sol")])
+def test_versions_target_profile_prompt_title(env_setup, choice, profile, model):
+    env, root, log = env_setup
+    result = _run(env, root, "--brain", choice)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(_cfg(root))["profile"] == profile
+    [call] = _calls(log, "paseo run")
+    assert f"codex/{model}" in call and f"profile {profile}" in call
+    assert f"--title main brain gpt-v1." in call
+    assert _calls(log, f"hand-ext profile --target {profile}")
+
+
+@pytest.mark.parametrize("choice,profile,model", [("gpt-v1.0", "gpt-mono", "gpt-6.1-sol"),
+                                                   ("gpt-v1.1", "gpt-mono-v1.1", "gpt-6.2-sol")])
+def test_dry_run_resolves_target_without_writes(env_setup, choice, profile, model):
+    env, root, log = env_setup
+    before = _cfg(root)
+    result = _run(env, root, "--brain", choice, "--dry-run")
+    assert result.returncode == 0, result.stderr
+    assert f"codex/{model}" in result.stdout
+    assert _cfg(root) == before
+    assert not _calls(log, "paseo run") and not _calls(log, "hand-ext profile set")
+    assert _calls(log, f"hand-ext profile --target {profile}")
+
+
+def test_v11_guard_block_rolls_back(env_setup):
+    env, root, log = env_setup
+    before = _cfg(root)
+    result = _run({**env, "FAKE_MODEL": "gpt-6.2-sol", "FAKE_NATIVE_REASON": "guard blocked"}, root,
+                  "--brain", "gpt-v1.1")
+    assert result.returncode != 0
+    assert _cfg(root) == before
+    assert not _calls(log, "paseo run")
+
+
+def test_v11_paseo_failure_restores_exact_config(env_setup):
+    env, root, log = env_setup
+    before = _cfg(root)
+    result = _run({**env, "FAKE_RUN_EXIT": "1"}, root, "--brain", "gpt-v1.1")
+    assert result.returncode != 0
+    assert _cfg(root) == before
+
+
+@pytest.mark.parametrize("choice,profile,model", [("gpt-v1.0", "gpt-mono", "gpt-6.1-sol"),
+                                                   ("gpt-v1.1", "gpt-mono-v1.1", "gpt-6.2-sol")])
+def test_real_target_dry_run_keeps_overrides_and_session(env_setup, choice, profile, model):
+    env, root, log = env_setup
+    path = root / '.claude/hybrid-hands.json'
+    path.write_text(json.dumps({"profile": "claude-mono", "profiles": {
+        profile: {"brain": {"effort": "xhigh"}}}}))
+    state = root / 'state/session-profiles'
+    state.mkdir(parents=True)
+    session = state / 'codex-caller.json'
+    session.write_text(json.dumps({"profile": "hybrid"}))
+    env.update(HAND_EXT=str(SCRIPT.parent / 'hand-ext'), HOME=str(root),
+               HYBRID_HANDS_CONFIG=str(root / 'absent.json'), HYBRID_HANDS_STATE_DIR=str(root / 'state'),
+               CODEX_THREAD_ID='caller', CODEX_CI='1')
+    before = path.read_bytes(), session.read_bytes()
+    result = _run(env, root, '--brain', choice, '--dry-run')
+    assert result.returncode == 0, result.stderr
+    assert f'codex/{model}, thinking xhigh' in result.stdout
+    assert (path.read_bytes(), session.read_bytes()) == before
+    assert not _calls(log, 'paseo run')
+
+
+def test_launcher_pick_passes_target_and_preserves_identity(env_setup):
+    env, root, log = env_setup
+    result = _run({**env, 'CODEX_THREAD_ID': 'caller'}, root, '--brain', 'gpt-v1.1')
+    assert result.returncode == 0, result.stderr
+    assert _calls(log, 'hand-ext pick --role code --target gpt-mono-v1.1')
+    assert 'env -u CODEX_THREAD_ID' not in SCRIPT.read_text()

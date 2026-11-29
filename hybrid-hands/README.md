@@ -2,7 +2,7 @@
 
 ## Tóm tắt
 
-- **Mục đích:** plugin Claude Code điều phối brain/subagent theo **profile của repo → vai → model/effort**. Mỗi repo chọn một profile (`claude-mono`, `claude-mono-v2`, `gpt-mono`, `hybrid`), có thể đặt profile riêng cho phiên đang chạy; profile quyết định model, effort và tài khoản cho từng vai (super brain, brain, `code`, `collect`, `chrome`).
+- **Mục đích:** plugin Claude Code điều phối brain/subagent theo **profile của repo → vai → model/effort**. Mỗi repo chọn một profile (`claude-mono`, `claude-mono-v2`, `gpt-mono`, `gpt-mono-v1.1`, `hybrid`), có thể đặt profile riêng cho phiên đang chạy; profile quyết định model, effort và tài khoản cho từng vai (super brain, brain, `code`, `collect`, `chrome`).
 - **Cách dùng:** đặt profile một lần sau khi người dùng chốt (`hand-ext profile set <tên>`); brain chạy `hand-ext pick --role <vai> --json` trước mỗi lượt giao, `native` true → subagent native, false → `hand-ext run --role <vai> --tier <N>`.
 - **Thang 2 bậc:** vai thu thập dữ liệu (`collect`, `chrome`) bắt đầu ở B1, lỗi thì lên B2; ghi kết quả bằng `hand-ext ladder log`, xem tỉ lệ bằng `hand-ext ladder stats`.
 - **Hết quota:** không đổi tài khoản, không chuyển API; chờ reset hoặc báo phiên chính. Guard ngày cho tài khoản Claude v1 là tuỳ chọn, mặc định tắt.
@@ -14,7 +14,7 @@
 
 ## Profile và vai
 
-Khoá `profile` đặt ở repo `.claude/hybrid-hands.json` (hoặc global). Thiếu khoá thì `pick --role`, `run --role` và `side-session start` báo lỗi kèm gợi ý `hand-ext profile set <tên>`; không tự chọn profile. Trong Claude Code dùng [`/hybrid-hands:profile`](plugins/hybrid-hands/commands/profile.md): không đối số chỉ xem; `/hybrid-hands:profile hybrid` đặt ngay; `/hybrid-hands:profile set` hỏi chọn một trong bốn lựa chọn (claude-mono v1, claude-mono v2, gpt-mono, hybrid) qua AskUserQuestion rồi đặt; CLI nhận dạng `claude-mono v1|v2` (`v2` ghi `claude-mono-v2`, alias `claude-mono-v1` = `claude-mono`). Lệnh chỉ ghi khoá `profile` của repo; profile mới áp dụng cho phiên mở sau.
+Khoá `profile` đặt ở repo `.claude/hybrid-hands.json` (hoặc global). Thiếu khoá thì `pick --role`, `run --role` và `side-session start` báo lỗi kèm gợi ý `hand-ext profile set <tên>`; không tự chọn profile. Trong Claude Code dùng [`/hybrid-hands:profile`](plugins/hybrid-hands/commands/profile.md): không đối số chỉ xem; `/hybrid-hands:profile hybrid` đặt ngay; `/hybrid-hands:profile set` hỏi chọn Claude v1, Claude v2, GPT hoặc hybrid qua AskUserQuestion; chọn GPT thì hỏi tiếp GPT v1.0 (`gpt-mono`) hay GPT v1.1 (`gpt-mono-v1.1`) rồi đặt; CLI nhận dạng `claude-mono v1|v2` (`v2` ghi `claude-mono-v2`, alias `claude-mono-v1` = `claude-mono`). Lệnh chỉ ghi khoá `profile` của repo; profile mới áp dụng cho phiên mở sau.
 
 | Vai | `claude-mono` | `claude-mono-v2` | `gpt-mono` | `hybrid` |
 |---|---|---|---|---|
@@ -25,6 +25,10 @@ Khoá `profile` đặt ở repo `.claude/hybrid-hands.json` (hoặc global). Thi
 | `chrome` B1 / B2 | Claude `claude-sonnet-5-5` low / medium | Claude v2 `claude-sonnet-5-5` low / medium | Claude v2 `claude-sonnet-5-5` low / medium | Claude v2 `claude-sonnet-5-5` low / medium |
 
 Nguồn mặc định là `lib/hand_ext/profiles.py`; ghi đè từng ô bằng `profiles.<profile>.<vai>` (vai có bậc dùng `profiles.<profile>.collect.1`, `…chrome.2`), mỗi ô gồm `provider`, `account`, `model`, `effort`. Model phải có giá trong bảng canonical (mục 6).
+
+GPT v1.0 giữ khoá `gpt-mono` và overrides `profiles.gpt-mono`; bí danh `gpt-mono-v1.0` chuẩn hoá về khoá này. GPT v1.1 dùng `gpt-mono-v1.1`, sao chép sâu bảng GPT v1.0 và chỉ đổi brain thành `codex/v1/gpt-6.2-sol/high`, code thành `codex/v1/gpt-6.2-sol/medium`; collect/chrome giữ nguyên, không có super brain. Đây là phiên bản profile, tài khoản GPT vẫn v1.
+
+Launcher `new-agent-paseo --brain gpt-v1.0|gpt-v1.1` chọn profile tương ứng; `gpt-v1`, `gpt`, `sol` là bí danh GPT v1.0. `hand-ext profile --target <tên> --json` chỉ đọc bảng profile đích cùng overrides, bỏ qua profile phiên. Launcher dùng bảng này cả khi dry-run, không ghi hay mở agent với `--dry-run`.
 
 ### Profile riêng phiên
 
@@ -144,7 +148,7 @@ hybrid-hands/
     ├── lib/hand_ext/ (backends/: codex | claude; profiles.py, ladder.py, day_budget.py, isolation.py), lib/side_session/, lib/hh_ps/ (thư viện usage dùng chung), lib/cc_switch/
     ├── commands/to-paseo.md, commands/to-term.md  # slash command chuyển phiên hai chiều
     ├── commands/profile.md                       # slash command xem/đổi profile repo
-    ├── commands/new-agent-paseo.md               # chọn GPT v1/Claude v1/v2, mở agent Paseo ở tab mới (gpt-mono + native)
+    ├── commands/new-agent-paseo.md               # chọn GPT v1.0/v1.1/Claude v1/v2, mở agent Paseo ở tab mới (gpt-mono + native)
     ├── hooks/hooks.json
     ├── scripts/session-start-policy.sh, scripts/inject-policy.sh
     ├── skills/ext-hand/, skills/side-session/, skills/paseo/, skills/limit-watch/, skills/new-agent-paseo/
