@@ -1,6 +1,6 @@
 # claude-plugins
 
-Cập nhật 2026-11-29 · commit `48922c1`
+Cập nhật 2026-11-29 · commit `6c8ab6a`
 
 ## Tóm tắt
 
@@ -8,7 +8,7 @@ Cập nhật 2026-11-29 · commit `48922c1`
 - **Plan:** 9 đang mở, 3 xong / 12 plan.
 - **Đang chạy:** Plan: đồng bộ tài sản tài khoản (70%), Plan: hh-store (giai đoạn 1 + 2) (67%), Plan: hand-ext lưu brief/prompt/meta/timestamp và lệnh đo test code (hybrid-hands 0.22.0) (67%).
 - **Việc kế tiếp:** P1.2 — overlay Codex và ranh giới: file dự kiến account_sync_manifest.py, account_sync_as… — _Plan: đồng bộ tài sản tài kho…_.
-- **Hoạt động 14 ngày:** 64 commit.
+- **Hoạt động 14 ngày:** 61 commit.
 
 ## Ghi chú (giữ tay)
 
@@ -57,10 +57,10 @@ pie showData
 
 ## Hoạt động 14 ngày qua
 
-64 commit.
+61 commit.
 
+- 2026-11-29 6c8ab6a docs: record GPT profile release and six session reloads
+- 2026-11-29 10566d4 feat(hybrid-hands): preserve GPT v1.0 and add GPT v1.1 profile
+- 2026-11-28 4e1da65 docs(status): tự cập nhật trang tình hình
 - 2026-11-28 48922c1 docs(status): tự cập nhật trang tình hình
 - 2026-11-27 afec512 docs(status): tự cập nhật trang tình hình
-- 2026-11-27 5e5fc8f docs(status): tự cập nhật trang tình hình
-- 2026-11-27 0a1e564 feat(hybrid-hands): 0.72.0 profile claude-mono-v2 (dạng claude-mono v1|v2) và profile riêng phiên (hand-ext profile session, /hybrid-hands:profile-session)
-- 2026-11-26 f44b840 docs(status): tự cập nhật trang tình hình
