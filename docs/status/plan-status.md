@@ -1,6 +1,6 @@
 # claude-plugins
 
-Cập nhật 2026-11-29 · commit `6c8ab6a`
+Cập nhật 2026-11-30 · commit `8e1e0cb`
 
 ## Tóm tắt
 
@@ -8,7 +8,7 @@ Cập nhật 2026-11-29 · commit `6c8ab6a`
 - **Plan:** 9 đang mở, 3 xong / 12 plan.
 - **Đang chạy:** Plan: đồng bộ tài sản tài khoản (70%), Plan: hh-store (giai đoạn 1 + 2) (67%), Plan: hand-ext lưu brief/prompt/meta/timestamp và lệnh đo test code (hybrid-hands 0.22.0) (67%).
 - **Việc kế tiếp:** P1.2 — overlay Codex và ranh giới: file dự kiến account_sync_manifest.py, account_sync_as… — _Plan: đồng bộ tài sản tài kho…_.
-- **Hoạt động 14 ngày:** 61 commit.
+- **Hoạt động 14 ngày:** 60 commit.
 
 ## Ghi chú (giữ tay)
 
@@ -57,10 +57,10 @@ pie showData
 
 ## Hoạt động 14 ngày qua
 
-61 commit.
+60 commit.
 
+- 2026-11-30 8e1e0cb feat: publish the shared session handoff skill
+- 2026-11-29 3628286 docs(status): tự cập nhật trang tình hình
 - 2026-11-29 6c8ab6a docs: record GPT profile release and six session reloads
 - 2026-11-29 10566d4 feat(hybrid-hands): preserve GPT v1.0 and add GPT v1.1 profile
 - 2026-11-28 4e1da65 docs(status): tự cập nhật trang tình hình
-- 2026-11-28 48922c1 docs(status): tự cập nhật trang tình hình
-- 2026-11-27 afec512 docs(status): tự cập nhật trang tình hình
