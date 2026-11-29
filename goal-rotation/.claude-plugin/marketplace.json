@@ -1,0 +1,14 @@
+{
+  "name": "goal-rotation-local",
+  "owner": {
+    "name": "PhanAnh1001"
+  },
+  "description": "Marketplace Claude Code cho skill bàn giao phiên và tiến độ Goal.",
+  "plugins": [
+    {
+      "name": "goal-rotation",
+      "source": "./plugins/goal-rotation",
+      "description": "Mở hồ sơ Goal, đọc bàn giao và lưu tiến độ khi đổi phiên."
+    }
+  ]
+}
