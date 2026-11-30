@@ -74,6 +74,7 @@ def build_create_payload(
     parent: str | None = None,
     fields: Mapping[str, Any] | None = None,
     create_defaults: Mapping[str, Any] | None = None,
+    fix_versions: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Body cho ``POST /rest/api/2/issue``. ``fields`` ghi đè sau cùng, để ép được field lạ.
 
@@ -97,6 +98,8 @@ def build_create_payload(
     )
     if parent is not None:
         payload["parent"] = {"key": parent}
+    if fix_versions:
+        payload["fixVersions"] = [{"name": name} for name in fix_versions]
     payload.update(fields or {})
     return {"fields": payload}
 
@@ -109,8 +112,13 @@ def build_update_payload(
     assignee: str | None = None,
     priority: str | None = None,
     fields: Mapping[str, Any] | None = None,
+    fix_versions: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Body cho ``PUT /rest/api/2/issue/<KEY>``, chỉ gồm field được truyền."""
+    """Body cho ``PUT /rest/api/2/issue/<KEY>``, chỉ gồm field được truyền.
+
+    ``fix_versions`` đi qua ``update.fixVersions`` dạng ``add`` để **thêm** version, không ghi
+    đè danh sách đang có như ``fields.fixVersions`` sẽ làm.
+    """
     payload: dict[str, Any] = {}
     _apply_optional_fields(
         payload,
@@ -121,7 +129,10 @@ def build_update_payload(
         priority=priority,
     )
     payload.update(fields or {})
-    return {"fields": payload}
+    body: dict[str, Any] = {"fields": payload}
+    if fix_versions:
+        body["update"] = {"fixVersions": [{"add": {"name": name}} for name in fix_versions]}
+    return body
 
 
 def build_transition_payload(transition_id: str, comment: str | None = None) -> dict[str, Any]:

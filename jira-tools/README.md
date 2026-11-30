@@ -8,6 +8,12 @@ Từ bản 1.2.0 có lệnh `jira-cli report` (thu việc đã làm / sẽ làm 
 `--json` in dữ liệu, `--input FILE` chỉ render báo cáo đã soạn) và skill `weekly-report`
 (gõ `/jira-tools:weekly-report [done|plan|all] [YYYY-MM-DD]` hoặc chat "báo cáo tuần") tạo 4 báo cáo tuần: chi tiết và tóm tắt đã làm, chi tiết và tóm tắt sẽ làm.
 
+## Thay đổi
+
+- **1.3.0** (2026-11-30): lệnh `jira-cli version list|create` (version/fixVersion của dự án;
+  `create` không tạo trùng tên) và cờ `--fix-version NAME` (lặp được) cho `create` và `update`
+  (`update` chỉ thêm version, không gỡ version đang có).
+
 ## Bố cục
 
 ```

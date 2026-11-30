@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from typing import Any, Final
 
 from jira_tools import config as jira_config
-from jira_tools import createmeta, report, worklog
+from jira_tools import createmeta, report, version, worklog
 from jira_tools.client import JiraClient, build_ssl_context, resolve_token
 from jira_tools.errors import (
     EXIT_API_ERROR,
@@ -148,6 +148,7 @@ def cmd_create(client: JiraClient, args: argparse.Namespace) -> int:
         parent=args.parent,
         fields=parse_field_assignments(args.field),
         create_defaults=args.project_config.create_defaults,
+        fix_versions=args.fix_version or (),
     )
     path = client.api("/issue")
     if args.dry_run:
@@ -169,14 +170,18 @@ def cmd_update(client: JiraClient, args: argparse.Namespace) -> int:
         assignee=args.assignee,
         priority=args.priority,
         fields=parse_field_assignments(args.field),
+        fix_versions=args.fix_version or (),
     )
-    if not payload["fields"]:
-        raise ConfigError("update cần ít nhất một field: --summary / --description / --label / ...")
+    if not payload["fields"] and "update" not in payload:
+        raise ConfigError(
+            "update cần ít nhất một field: --summary / --description / --fix-version / ..."
+        )
     path = client.api(f"/issue/{args.key}")
     if args.dry_run:
         return _dry_run("PUT", client.url(path), payload)
     client.request("PUT", path, payload)  # 204 No Content ⇒ body rỗng, không parse JSON
-    print(f"{args.key} đã cập nhật: {', '.join(sorted(payload['fields']))}")
+    changed = sorted([*payload["fields"], *payload.get("update", {})])
+    print(f"{args.key} đã cập nhật: {', '.join(changed)}")
     return EXIT_OK
 
 
@@ -293,6 +298,12 @@ def _add_editable_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--assignee", help="username Jira (không phải email)")
     parser.add_argument("--priority", help="tên priority, ví dụ High")
     parser.add_argument("--field", action="append", metavar="KEY=VALUE", help=FIELD_HELP)
+    parser.add_argument(
+        "--fix-version",
+        action="append",
+        metavar="NAME",
+        help="gắn fixVersion theo tên, lặp lại được (update chỉ thêm, không gỡ version khác)",
+    )
 
 
 PROG: Final = "jira-cli"
@@ -300,7 +311,7 @@ PROJECT_HELP: Final = (
     "key dự án Jira; bỏ trống thì lấy JIRA_PROJECT, rồi dự án có 'repos' khớp repo git hiện tại"
 )
 #: Lệnh cần biết dự án — chỉ các lệnh này mới đòi khớp dự án (không khớp ⇒ mã 2).
-PROJECT_COMMANDS: Final = frozenset({"meta", "create"})
+PROJECT_COMMANDS: Final = frozenset({"meta", "create", "version"})
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -374,6 +385,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     worklog.add_worklog_parser(subparsers, parents=[common, write])
     report.add_report_parser(subparsers, parents=[common])
+    version.add_version_parser(subparsers, common=common, write=write, project_help=PROJECT_HELP)
 
     get = subparsers.add_parser("get", parents=[common], help="tóm tắt một issue")
     get.add_argument("key")
