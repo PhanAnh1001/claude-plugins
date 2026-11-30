@@ -1,6 +1,6 @@
 {
   "name": "goal-rotation",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mở hồ sơ Goal, đọc bàn giao và lưu tiến độ khi đổi phiên.",
   "author": {
     "name": "PhanAnh1001"
