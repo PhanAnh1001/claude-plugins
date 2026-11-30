@@ -24,6 +24,7 @@ Gọi bằng đường dẫn tuyệt đối mà SessionStart hook đã báo tron
 | `update KEY [--summary ...] [--field K=V] [--fix-version V]` | sửa issue (chỉ gửi field được truyền; `--fix-version` lặp được, chỉ thêm, không gỡ version khác) |
 | `version list [--project K]` | liệt kê version: tên, releaseDate, released, archived, id |
 | `version create --name N [--release-date D] [--start-date D] [--description T] [--project K]` | tạo version (ngày `YYYY-MM-DD`); đã có cùng tên thì báo và thoát 0 |
+| `version update --name N [--new-name N2] [--release-date D] [--start-date D] [--description T] [--released \| --unreleased] [--project K]` | sửa version tìm theo tên (không phân biệt hoa thường), chỉ gửi field truyền vào; không thấy version hoặc không có field nào thì thoát 2 |
 | `comment KEY --body B` | thêm comment |
 | `transitions KEY` | transition đang mở |
 | `transition KEY --to TÊN [--comment C]` | chuyển trạng thái (tên transition hoặc trạng thái đích) |
@@ -32,7 +33,7 @@ Gọi bằng đường dẫn tuyệt đối mà SessionStart hook đã báo tron
 | `search --jql Q [--limit N]` | tìm issue |
 | `report [--kind done\|plan\|all] [--anchor D] [--json] [--input F]` | báo cáo tuần: việc đã làm / sẽ làm (chỉ đọc) |
 
-- `--json` in nguyên response; `--dry-run` (create/update/comment/transition/worklog/version create) in method, URL,
+- `--json` in nguyên response; `--dry-run` (create/update/comment/transition/worklog/version create/update) in method, URL,
   payload rồi thoát 0, không gọi mạng và không cần PAT.
 - `--field KEY=VALUE`: giá trị parse được thành JSON thì gửi JSON, không thì gửi chuỗi. Id các
   custom field của từng dự án nằm ở khoá `fields` trong `config/jira.json`.

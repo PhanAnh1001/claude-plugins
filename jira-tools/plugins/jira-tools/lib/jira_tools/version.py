@@ -2,7 +2,7 @@
 
 ``version list`` gọi ``GET /project/<KEY>/versions``; ``version create`` gọi ``POST /version``
 và idempotent: version cùng tên (không phân biệt hoa thường) đã có thì báo rồi thoát 0, không
-tạo trùng.
+tạo trùng. ``version update`` tìm id theo tên rồi ``PUT /version/<id>`` chỉ với field được truyền.
 """
 
 from __future__ import annotations
@@ -19,6 +19,8 @@ from jira_tools.output import dry_run, print_json
 #: Jira Server nhận ``releaseDate``/``startDate`` dạng ``YYYY-MM-DD``.
 DATE_PATTERN: Final = re.compile(r"\d{4}-\d{2}-\d{2}")
 EMPTY: Final = "-"
+#: Id giả in ra khi ``--dry-run`` vì bước tra id theo tên cần mạng.
+DRY_RUN_ID: Final = "<id>"
 
 
 def versions_path(client: JiraClient, project: str) -> str:
@@ -71,6 +73,55 @@ def build_version_payload(
     return payload
 
 
+def build_version_update_payload(
+    *,
+    new_name: str | None = None,
+    release_date: str | None = None,
+    start_date: str | None = None,
+    description: str | None = None,
+    released: bool | None = None,
+) -> dict[str, Any]:
+    """Body cho ``PUT /rest/api/2/version/<id>``; rỗng thì báo lỗi cấu hình."""
+    fields = {
+        "name": new_name,
+        "releaseDate": _checked_date(release_date, "--release-date"),
+        "startDate": _checked_date(start_date, "--start-date"),
+        "description": description,
+        "released": released,
+    }
+    payload = {key: value for key, value in fields.items() if value is not None}
+    if not payload:
+        raise ConfigError(
+            "version update cần ít nhất một field: --new-name / --release-date / --start-date"
+            " / --description / --released / --unreleased"
+        )
+    return payload
+
+
+def cmd_version_update(client: JiraClient, args: argparse.Namespace) -> int:
+    payload = build_version_update_payload(
+        new_name=args.new_name,
+        release_date=args.release_date,
+        start_date=args.start_date,
+        description=args.description,
+        released=args.released,
+    )
+    if args.dry_run:
+        listing = client.url(versions_path(client, args.project))
+        print(f"(bỏ qua GET {listing} — tra id version theo tên cần mạng)")
+        return dry_run("PUT", client.url(client.api(f"/version/{DRY_RUN_ID}")), payload)
+    existing = find_version(fetch_versions(client, args.project), args.name)
+    if existing is None:
+        raise ConfigError(f"Không thấy version {args.name!r} trong dự án {args.project}")
+    version_id = existing.get("id")
+    updated = client.request("PUT", client.api(f"/version/{version_id}"), payload)
+    if args.json:
+        print_json(updated)
+        return EXIT_OK
+    print(f"Đã cập nhật version {existing.get('name')!r} id={version_id}")
+    return EXIT_OK
+
+
 def cmd_version_list(client: JiraClient, args: argparse.Namespace) -> int:
     versions = fetch_versions(client, args.project)
     if args.json:
@@ -115,7 +166,7 @@ def add_version_parser(
     write: argparse.ArgumentParser,
     project_help: str,
 ) -> argparse.ArgumentParser:
-    """Đăng ký ``version list|create`` vào parser của ``cli``."""
+    """Đăng ký ``version list|create|update`` vào parser của ``cli``."""
     parser = subparsers.add_parser("version", help="version (fixVersion) của dự án")
     actions = parser.add_subparsers(dest="version_command", required=True)
 
@@ -132,4 +183,16 @@ def add_version_parser(
     create.add_argument("--description")
     create.add_argument("--project", help=project_help)
     create.set_defaults(handler=cmd_version_create)
+
+    update = actions.add_parser("update", parents=[common, write], help="sửa version tìm theo tên")
+    update.add_argument("--name", required=True, help="tên version hiện tại")
+    update.add_argument("--new-name")
+    update.add_argument("--release-date", help="YYYY-MM-DD")
+    update.add_argument("--start-date", help="YYYY-MM-DD")
+    update.add_argument("--description")
+    state = update.add_mutually_exclusive_group()
+    state.add_argument("--released", dest="released", action="store_true", default=None)
+    state.add_argument("--unreleased", dest="released", action="store_false")
+    update.add_argument("--project", help=project_help)
+    update.set_defaults(handler=cmd_version_update)
     return parser

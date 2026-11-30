@@ -10,6 +10,9 @@ Từ bản 1.2.0 có lệnh `jira-cli report` (thu việc đã làm / sẽ làm 
 
 ## Thay đổi
 
+- **1.4.0** (2026-11-30): lệnh `jira-cli version update --name TÊN` đổi tên, ngày, mô tả
+  hoặc đánh dấu `--released`/`--unreleased` cho version tìm theo tên; chỉ gửi field được truyền,
+  không thấy version thì thoát 2; `--dry-run` in `PUT .../version/<id>` mà không tra id.
 - **1.3.0** (2026-11-30): lệnh `jira-cli version list|create` (version/fixVersion của dự án;
   `create` không tạo trùng tên) và cờ `--fix-version NAME` (lặp được) cho `create` và `update`
   (`update` chỉ thêm version, không gỡ version đang có).
