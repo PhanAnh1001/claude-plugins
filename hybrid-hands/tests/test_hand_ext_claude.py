@@ -1,6 +1,7 @@
 """hand-ext `claude` backend: argv, env, usage parsing, run classification, doctor."""
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
@@ -185,6 +186,44 @@ class MainBackendTest(HandExtTestCase):
         for kept in (env_add, child_env(ClaudeMainBackend(), env_add), doctor_env):
             self.assertEqual(kept["CLAUDE_CONFIG_DIR"], main_cfg)
         self.assertEqual(hand_env["CLAUDE_CONFIG_DIR"], main_cfg)
+
+
+class SkillCheckTest(HandExtTestCase):
+    def test_cli_records_evidence_or_warning(self):
+        for complete in (True, False):
+            with self.subTest(complete=complete):
+                sb = Sandbox()
+                try:
+                    sb.brief.write_text("SKILL BẮT BUỘC: a, b\n")
+
+                    def fake_run(backend, spec, registry):
+                        events = [
+                            {"type": "assistant", "message": {"content": [
+                                {"type": "tool_use", "id": "load-a", "name": "Skill", "input": {"skill": "plugin:a"}}]}},
+                            {"type": "user", "message": {"content": [
+                                {"type": "tool_result", "tool_use_id": "load-a"}]}},
+                            {"type": "item.completed", "item": {"type": "command_execution", "status": "completed",
+                                "exit_code": 0, "command": "/bin/zsh -lc 'cat -- skills/b/SKILL.md'" if complete
+                                else "ls skills/b"}},
+                        ]
+                        (spec.run_dir / "events.jsonl").write_text("\n".join(map(json.dumps, events)))
+                        (spec.run_dir / "report.md").write_text("Hand report")
+                        return RunOutcome(Status.OK, 0, RunState(usage=Usage()), 0.0)
+
+                    with mock.patch("hand_ext.run_cmd.run_backend", side_effect=fake_run):
+                        code, out, err = sb.cli("run", "--brief", str(sb.brief), "--backend",
+                                                "codex", "--isolation", "none")
+                    self.assertEqual(code, 0, err)
+                    run_dir, = (sb.dir / "output/llm/hand-ext").iterdir()
+                    check = json.loads((run_dir / "meta.json").read_text())["skill_check"]
+                    self.assertEqual(check["status"], "ok" if complete else "warning")
+                    self.assertEqual(check["missing"], [] if complete else ["b"])
+                    report = (run_dir / "report.md").read_text()
+                    self.assertIn("Hand report", report)
+                    for output in (report, out):
+                        self.assertEqual("Cảnh báo thiếu bằng chứng nạp: b." in output, not complete)
+                finally:
+                    sb.close()
 
 
 class DayBudgetTest(HandExtTestCase):

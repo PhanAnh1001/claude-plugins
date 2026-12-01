@@ -21,6 +21,8 @@ from .execution_state import StateConflict, as_key, _plain, atomic_json
 from .execution_admission import Reservation
 from .legacy_attestation import settlement_authorized
 from .locked_json import locked, read_json, write_atomic
+from .paseo_prompt import prompt_path
+from .skill_check import AUDIT_FIELD, check_skills, skill_check_line
 
 ARCHIVE_WORKER_LOCK_TIMEOUT = 10
 ARCHIVE_PROCESS_TIMEOUT = 90
@@ -37,6 +39,11 @@ def reconstruct_context(data):
         if data.get(name) is not None:
             data[name] = Path(data[name])
     return isolation.IsolationContext(**data)
+
+
+def _write_report(path, outcome, isolation_block, audit):
+    sections = [(outcome.get('final_text') or '').rstrip(), skill_check_line(audit), isolation_block]
+    _text(path, '\n\n'.join(section for section in sections if section) + '\n')
 
 
 def _text(path, text):
@@ -153,13 +160,20 @@ class CompletionService:
             'lỗi' if r.outcome['status'] != 'ok' or r.outcome.get('backend_exit_code') not in (0, None)
             else 'conflict' if result['status'] == isolation.APPLY_CONFLICT else 'chưa bảo toàn')
         block = isolation.report_block(ctx, isolation.ApplyResult(**result), kept=True, keep_reason=reason)
-        _text(run_dir / 'report.md', (r.outcome.get('final_text') or '').rstrip() + '\n\n' + block + '\n')
+        try:
+            prompt = prompt_path(r).read_text(encoding='utf-8')
+        except (OSError, UnicodeError):
+            prompt = ''  # Legacy runs can predate pinned prompts.
+        audit = check_skills(prompt, run_dir)
+        _write_report(run_dir / 'report.md', r.outcome, block, audit)
         from .worktree_lifecycle import ownership
         metadata = dict(entry, **ownership(ctx.source_root, ctx.worktree, ctx.base_commit,
                         r.invocation.origin, r.invocation.backend), dirty=ctx.dirty, dirty_files=ctx.dirty_files,
                         invocation_id=r.key.invocation_id, attempt_id=r.key.attempt_id, epoch=r.key.epoch,
                         agent_id=r.attempt.agent_id, run_dir=str(run_dir),
                         report_sha256=hashlib.sha256((run_dir / 'report.md').read_bytes()).hexdigest())
+        if audit:
+            metadata[AUDIT_FIELD] = audit
         registry = Path(c['registry']) / (entry['run_id'] + '.json')
         registry.parent.mkdir(parents=True, exist_ok=True)
         atomic_json(run_dir / 'meta.json', metadata)
@@ -311,7 +325,7 @@ class CompletionService:
         if not reason:
             reason = remove_preserved(ctx, result, run_dir)
         block = isolation.report_block(ctx, result, kept=bool(reason), keep_reason=reason)
-        _text(Path(refs['report']), (r.outcome.get('final_text') or '').rstrip() + '\n\n' + block + '\n')
+        _write_report(Path(refs['report']), r.outcome, block, metadata.get(AUDIT_FIELD, {}))
         metadata.update(cleanup='retained' if reason else 'removed', cleanup_reason=reason,
                         report_sha256=hashlib.sha256(Path(refs['report']).read_bytes()).hexdigest())
         atomic_json(metadata_path, metadata)

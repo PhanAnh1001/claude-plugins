@@ -155,11 +155,21 @@ def pin_prompt(store, record, brief):
 
 
 def emit_managed_result(record):
-    report = record.artifacts.get('report', {}).get('report')
+    from .locked_json import read_json
+    from .skill_check import AUDIT_FIELD, skill_check_line
+    artifacts = record.artifacts.get('report', {})
+    report = artifacts.get('report')
     print(f"hand-ext: {record.invocation.backend} {(record.outcome or {}).get('status', 'unknown')}")
     print(f"invocation: {record.key.invocation_id} attempt: {record.key.attempt_id} epoch: {record.key.epoch}")
     if report:
         print(f'report: {report}')
+    if metadata := artifacts.get('metadata'):
+        try:
+            check = read_json(Path(metadata), {}).get(AUDIT_FIELD, {})
+        except (OSError, ValueError):
+            return
+        if check:
+            print(skill_check_line(check))
 
 
 def valid_completion_binding(record):

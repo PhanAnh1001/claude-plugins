@@ -2,6 +2,14 @@
 
 Lịch sử phát hành hybrid-hands, phiên bản mới nhất ở đầu.
 
+## 0.75.0 — 2026-12-01
+
+Tóm tắt: brain điền mục SKILL BẮT BUỘC theo loại việc, hand báo bằng chứng nạp từng skill và `hand-ext run` cảnh báo khi log còn thiếu.
+
+- SessionStart nạp bảng `.claude/skill-map.json` của repo. Mặc định rỗng cho các repo chưa khai báo.
+- Kiểm kết quả Skill/Read của Claude và lệnh đọc file thành công của Codex. Ghi cảnh báo trong report và metadata, giữ mã thoát và kết quả backend.
+- Social listening (01/12/2026): brief của chủ dự án ghi nhận hand UI bỏ sót skill theo loại việc hoặc chỉ liệt kê thư mục. [Ví dụ eval skill của OpenAI](https://developers.openai.com/blog/eval-skills) dùng sự kiện lệnh hoàn tất và exit code làm bằng chứng thực thi. Áp dụng cùng cách kiểm cho lệnh đọc SKILL.md của Codex.
+
 ## 0.74.0 — 2026-12-01
 
 Tóm tắt: thêm luật DB/CONTAINER TEST cho brain và mọi hand (Claude, Codex): chỉ tạo DB/container test khi bắt buộc, ưu tiên lệnh tự dọn, ai tạo thì dọn cả container lẫn volume.
