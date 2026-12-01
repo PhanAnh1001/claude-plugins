@@ -2,6 +2,13 @@
 
 Lịch sử phát hành hybrid-hands, phiên bản mới nhất ở đầu.
 
+## 0.74.0 — 2026-12-01
+
+Tóm tắt: thêm luật DB/CONTAINER TEST cho brain và mọi hand (Claude, Codex): chỉ tạo DB/container test khi bắt buộc, ưu tiên lệnh tự dọn, ai tạo thì dọn cả container lẫn volume.
+
+- Thêm cùng một dòng luật vào `lib/policy_rules.txt`, `agents/hand.md`, `templates/hand-brief.md`, `templates/ext-hand-preamble.md` và `AGENTS.md` của repo, ngay sau luật đo CPU trước test.
+- Nguồn và Social listening: chỉ dẫn trực tiếp của chủ dự án ngày 01/12/2026 sau khi tìm thấy hai DB test bỏ sót ở ai-luxian; [Testcontainers Go – garbage collector](https://golang.testcontainers.org/features/garbage_collector) (Ryuk tự dọn theo nhãn phiên, không nên tắt) và [quarkus#25852](https://github.com/quarkusio/quarkus/issues/25852) (vẫn có lúc sót container, nên kiểm lại khi xong), truy cập 01/12/2026.
+
 ## 0.73.0 — 2026-11-29
 
 Tóm tắt: thêm lựa chọn GPT v1.1; bản cũ mang nhãn GPT v1.0, giữ tương thích cấu hình và bí danh.
