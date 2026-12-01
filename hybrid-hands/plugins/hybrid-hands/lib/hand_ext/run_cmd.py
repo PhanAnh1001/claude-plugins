@@ -26,6 +26,7 @@ from .parallel import ParallelFull, reserve_slot
 from .prompt import STDIN_MARK, build_prompt, read_brief
 from .run_registry import RunRegistry
 from .runner import RunOutcome, run_backend
+from .skill_check import AUDIT_FIELD, check_skills, skill_check_line
 
 LABEL_SAFE_RE = re.compile(r"[^A-Za-z0-9._-]+")
 RUN_ATTEMPT_RE = re.compile(r"-r(\d+)$")  # suffix written by _new_run_id for retries
@@ -254,7 +255,8 @@ def _run_attempt(cfg: ExtConfig, args: argparse.Namespace, backend: Backend, pro
     run_id = run_id or _new_run_id(label, backend.name)
     run_dir = cfg.runs_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    _write_run_file(run_dir / BRIEF_FILE, prompt if brief is None else brief)
+    source_brief = prompt if brief is None else brief
+    _write_run_file(run_dir / BRIEF_FILE, source_brief)
     _write_run_file(run_dir / PROMPT_FILE, prompt)
     if ctx is None:
         raise isolation.IsolationError("thiếu worktree đã chuẩn bị cho lượt chạy")
@@ -279,13 +281,14 @@ def _run_attempt(cfg: ExtConfig, args: argparse.Namespace, backend: Backend, pro
         except OSError as exc:
             outcome = RunOutcome(Status.FAILED, None, RunState(usage=Usage()), 0.0,
                                  [f"không chạy được {backend.name}: {exc}"])
-            registry.finish(outcome.status.value, None, outcome.state.usage)
         except BaseException:
             registry.finish(Status.FAILED.value, None, None)
             fatal = True
             raise
-        else:
-            registry.finish(outcome.status.value, outcome.exit_code, outcome.state.usage)
+        audit = check_skills(source_brief, run_dir)
+        if audit:
+            registry.metadata[AUDIT_FIELD] = audit
+        registry.finish(outcome.status.value, outcome.exit_code, outcome.state.usage)
     finally:
         do_apply = not no_apply and not fatal
         skip_reason = "không áp sau lỗi" if fatal else "--no-apply"
@@ -303,6 +306,8 @@ def _run_attempt(cfg: ExtConfig, args: argparse.Namespace, backend: Backend, pro
     assert outcome is not None
     entry = {**_entry(run_id, label, backend.name, spec, started, cwd, outcome),
              **_role_fields(args, run_id)}
+    if audit:
+        entry[AUDIT_FIELD] = audit
     ledger.append_entry(cfg.ledger, entry)
     _record_codex(cfg, entry, spec, outcome)
     quota = outcome.state.quota
@@ -331,6 +336,9 @@ def _release_saved_worktree(ctx: isolation.IsolationContext, run_dir: Path,
 
 def _emit(result: _AttemptResult) -> None:
     report = result.run_dir / REPORT_FILE
+    audit_line = skill_check_line(result.entry.get(AUDIT_FIELD, {}))
+    if audit_line:
+        isolation.append_report(report, audit_line)
     isolation.append_report(report, isolation.report_block(
         result.ctx, result.apply_result, kept=result.kept,
         cleanup_note=result.cleanup_note, keep_reason=("lỗi" if result.outcome.status is not Status.OK else
@@ -341,7 +349,7 @@ def _emit(result: _AttemptResult) -> None:
     text = report.read_text(encoding="utf-8") if report.is_file() else ""
     print(render.run_summary(result.entry, result.outcome.seconds,
                              str(report) if report.is_file() else None, text,
-                             result.outcome.errors, extra_lines=[isolation_line]))
+                             result.outcome.errors, extra_lines=[line for line in (isolation_line, audit_line) if line]))
 
 
 def _record_codex(cfg: ExtConfig, entry: dict, spec: RunSpec, outcome: RunOutcome) -> None:

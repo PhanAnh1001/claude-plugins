@@ -1,6 +1,7 @@
 LUẬT BẮT BUỘC: <chép NGUYÊN VĂN luật repo liên quan - hand không nhận hook, AGENTS.md không tự nạp vào ngữ cảnh hand>
 KHÔNG ĐƯỢC ĐỤNG: <file/thư mục/lệnh cấm>
-TRẢ VỀ: <định dạng báo cáo>
+SKILL BẮT BUỘC: <tên skill, cách nhau bằng dấu phẩy; gộp mọi loại việc phù hợp trong bảng repo; ghi KHÔNG nếu không áp dụng>
+TRẢ VỀ: <định dạng báo cáo; mỗi skill bắt buộc ghi bằng chứng đã nạp (gọi Skill hoặc đọc toàn bộ SKILL.md)>
 MỤC TIÊU: <một câu: kết quả cần đạt>
 NGỮ CẢNH: <điều brain đã biết, kèm file:line; giả định đã chốt>
 PHẠM VI GHI: <danh sách file/thư mục được sửa/tạo> | CHỈ ĐỌC

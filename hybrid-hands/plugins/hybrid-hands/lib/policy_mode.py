@@ -12,6 +12,7 @@ from pathlib import Path
 
 from shared_config import GlobalConfigError, load_config
 from hand_ext.profiles import ProfileError, active_profile, profile_table
+from hand_ext.skill_map import skill_map_context
 from hand_ext.session_profile import SESSION_SOURCE, load_with_session
 from disk_reminder import disk_reminder
 
@@ -165,7 +166,7 @@ def render(hook: str, root: Path, payload: str) -> str:
     rules = shorten_rules(profile_rules(rules, delegation), cwd)
     brief = (root / "templates/hand-brief.md").read_text(encoding="utf-8").rstrip("\n")
     return ("POLICY hybrid-hands - KHUÔN BRIEF (bắt buộc khi gọi Agent với hybrid-hands:hand và khi viết brief cho hand-ext; điền đủ các mục, ngắn gọn):\n"
-            + brief + "\n" + rules + "\n"
+            + brief + "\n\n" + skill_map_context(cwd) + "\n\n" + rules + "\n"
             + f"Lệnh của plugin (nếu không có trong PATH thì gọi bằng đường dẫn tuyệt đối): {root}/bin/hand-ext, {root}/bin/side-session, {root}/bin/cc-switch"
             + (f"\n{reminder}" if (reminder := disk_reminder(cwd)) else ""))
 

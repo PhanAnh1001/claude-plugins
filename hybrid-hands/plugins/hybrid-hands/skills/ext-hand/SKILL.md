@@ -82,13 +82,33 @@ Lệnh chung: `hand-ext setup [--backend B|all] [--cwd D]` ghi cấu hình CLI v
 
 ## 3. Một lượt giao việc qua hand-ext
 
-1. **Brief:** khuôn 7 mục (LUẬT BẮT BUỘC, KHÔNG ĐƯỢC ĐỤNG, TRẢ VỀ, MỤC TIÊU, NGỮ CẢNH, PHẠM VI GHI, KIỂM CHỨNG) vào file tạm trong scratchpad, ví dụ `<scratchpad>/brief-<nhãn>.md`. LUẬT BẮT BUỘC chép nguyên văn từ AGENTS.md/CLAUDE.md của repo, luôn có câu cấm đọc `.env`; PHẠM VI GHI liệt kê từng file. KIỂM CHỨNG ghi mức test: tối thiểu (chỉ case quan trọng) hoặc kỹ (chỉ 2 nhóm: tính năng tạo hứng thú/giữ chân khiến người dùng trả tiền; bảo mật chống tấn công từ ngoài).
+1. **Brief:** Chép và điền [khuôn brief](../../templates/hand-brief.md) vào file tạm trong scratchpad, ví dụ `<scratchpad>/brief-<nhãn>.md`. LUẬT BẮT BUỘC chép nguyên văn từ AGENTS.md/CLAUDE.md của repo, luôn có câu cấm đọc `.env`; PHẠM VI GHI liệt kê từng file. KIỂM CHỨNG ghi mức test: tối thiểu (chỉ case quan trọng) hoặc kỹ (chỉ 2 nhóm: tính năng tạo hứng thú/giữ chân khiến người dùng trả tiền; bảo mật chống tấn công từ ngoài).
 2. **Run nền:** tool Bash với `run_in_background`:
    `hand-ext run --brief <file> --role code|collect|chrome [--tier 1|2] [--escalated-from RUN_ID] --label <nhãn> [--mode shell|auto|paseo-required] [--cwd D] [--timeout-min M] [--max-tokens N] [--sandbox S] [--isolation worktree|none] [--no-apply] [--keep-worktree]`
    Chờ thông báo khi lệnh thoát; không viết vòng chờ riêng. `--role` lấy tài khoản/model/effort từ profile; `--escalated-from` chỉ dùng với `--tier 2`. Mặc định `--isolation worktree`: hand chạy trong worktree tạm ngoài repo (HEAD + thay đổi chưa commit + untracked không ignore), sau đó `changes.patch` được áp về cwd gốc nếu không xung đột; `--no-apply` chỉ lưu patch, `--keep-worktree` giữ worktree để kiểm tra. Worktree được dọn cả khi timeout/lỗi; patch vẫn lưu. Cwd không phải git repo thì mặc định rơi về `none` kèm cảnh báo trong report; `--isolation worktree` tường minh mà không tạo được worktree thì thoát 2.
 3. **Đọc kết quả:** khối tóm tắt cuối output (backend, token, `used_percent`/`resets_at`) và `report.md` theo đường dẫn được in. Thư mục lượt có `brief.md`, `prompt.md`, `meta.json` (`base_commit`, `dirty`, `dirty_files`, `plugin_version`, `backend`, `model`, `effort`, `label`, `role`, `tier`, `attempt`, `escalated_from`) và `changes.base.patch` khi repo nguồn có thay đổi chưa commit; `events.jsonl` có `ts` ISO 8601. Lượt cũ thiếu meta hoặc `ts` vẫn đếm được dòng, cột thời gian để `?`.
 4. **Review:** brain review code của mọi subagent mình giao (diff các file đã đổi). Lỗi thì một lượt `run` mới với brief gọn chép sẵn phát hiện (hand ngoài không nhận SendMessage).
 5. **Báo hạn mức:** tài khoản, token, % hạn mức, thời điểm reset. Trạng thái các gói: `hand-ext status`; tổng lượt và token: `hand-ext report [--since D] [--backend B] [--label L]`; đo hiệu quả từng lượt: `hand-ext measure --runs <dir> [--runs <dir>...] [--since YYYY-MM-DD]`; thang bậc: `hand-ext ladder stats`; theo dõi phiên/subagent: app Paseo, `side-session ls/watch`.
+
+### Skill bắt buộc theo loại việc
+
+Khai báo tại `.claude/skill-map.json` ở gốc repo, dùng chung đường dẫn cho Claude và Codex. Mỗi khoá là một loại việc với `description` (điều kiện áp dụng) và `skills` (mảng tên). Ví dụ:
+
+```json
+{
+  "ui": {"description": "Dựng hoặc sửa UI", "skills": ["frontend-design", "hallmark"]},
+  "ui-flow": {"description": "Danh sách, form nhiều bước, popup hoặc màn quản lý", "skills": ["ux-flow-review"]},
+  "customer-copy": {"description": "Sửa chữ hiển thị cho khách", "skills": ["friendly-copy"]},
+  "ui-polish": {"description": "Rà và hoàn thiện UI", "skills": ["impeccable"]},
+  "delivery": {"description": "Trước khi giao hoặc deploy app cho khách", "skills": ["app-qa"]}
+}
+```
+
+Hook SessionStart của Claude trong core đưa bảng vào ngữ cảnh brain. Brain gộp mọi loại việc phù hợp, bỏ tên trùng và ghi trên một dòng, ví dụ `SKILL BẮT BUỘC: frontend-design, hallmark, ux-flow-review`. Nếu không áp dụng skill nào, ghi `SKILL BẮT BUỘC: KHÔNG`. Khi repo thiếu file, bảng mặc định rỗng vì bộ cài khác nhau giữa các runtime. File sai định dạng hiện cảnh báo trong ngữ cảnh.
+
+Hand ghi cách đã nạp từng skill theo mục TRẢ VỀ. Với lượt CLI, `hand-ext run` kiểm `events.jsonl` theo tên skill. Claude chấp nhận Skill tool hoặc Read toàn bộ `skills/<tên>/SKILL.md` có kết quả thành công. Codex chấp nhận lệnh `cat -- <đường-dẫn-SKILL.md>` riêng lẻ có sự kiện `item.completed` / `command_execution` và exit 0. Tên có namespace cần Skill tool trả tên đầy đủ. Liệt kê thư mục, đọc một phần file hoặc tự khai trong báo cáo đều thiếu bằng chứng log.
+
+Kết quả kiểm nằm trong `report.md` và `meta.json.skill_check` (`status`, `required`, `verified`, `missing`, `invalid_brief`). `status=warning` giữ nguyên report, patch và mã thoát của backend. Brief cũ thiếu mục vẫn chạy theo luồng cũ. Với native subagent, brain đối chiếu bằng chứng trong bàn giao.
 
 ## 4. Xử lý lỗi và rủi ro
 

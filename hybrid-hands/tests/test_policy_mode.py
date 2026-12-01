@@ -47,6 +47,22 @@ class PolicyModeTest(unittest.TestCase):
             session, prompt = (context(r, i) for i, r in enumerate(hooks(self.tmp_path)))
         return session[session.index("PROFILE "):session.index("   LUẬT DỮ LIỆU:")], prompt
 
+    def test_session_start_renders_repository_skill_map_or_default(self):
+        self.config.parent.mkdir()
+        self.config.write_text(json.dumps({"profile": "gpt-mono"}))
+        session = context(hooks(self.tmp_path)[0], 0)
+        self.assertIn("Bảng skill bắt buộc theo loại việc (mặc định plugin)", session)
+        self.assertIn("SKILL BẮT BUỘC:", session)
+        rows = {"ui": ["frontend-design", "hallmark"], "ui-flow": ["ux-flow-review"],
+                "customer-copy": ["friendly-copy"], "ui-polish": ["impeccable"], "delivery": ["app-qa"]}
+        self.config.with_name("skill-map.json").write_text(json.dumps({
+            key: {"description": "Loại việc " + key, "skills": names} for key, names in rows.items()
+        }))
+        session = context(hooks(self.tmp_path)[0], 0)
+        self.assertIn("Bảng skill bắt buộc theo loại việc (.claude/skill-map.json)", session)
+        for key, names in rows.items():
+            self.assertIn(f"- {key} (Loại việc {key}): {', '.join(names)}", session)
+
     def test_session_role_from_env_marker(self):
         brain, prompt = self.delegation("hybrid", "brain")
         assert "vai phiên này: brain." in brain and "pick --role" in brain and "Vai super brain" not in brain
