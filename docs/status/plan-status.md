@@ -1,6 +1,6 @@
 # claude-plugins
 
-Cập nhật 2026-12-01 · commit `e42faa4`
+Cập nhật 2026-12-02 · commit `0561419`
 
 ## Tóm tắt
 
@@ -8,7 +8,7 @@ Cập nhật 2026-12-01 · commit `e42faa4`
 - **Plan:** 9 đang mở, 3 xong / 12 plan.
 - **Đang chạy:** Plan: đồng bộ tài sản tài khoản (70%), Plan: hh-store (giai đoạn 1 + 2) (67%), Plan: hand-ext lưu brief/prompt/meta/timestamp và lệnh đo test code (hybrid-hands 0.22.0) (67%).
 - **Việc kế tiếp:** P1.2 — overlay Codex và ranh giới: file dự kiến account_sync_manifest.py, account_sync_as… — _Plan: đồng bộ tài sản tài kho…_.
-- **Hoạt động 14 ngày:** 51 commit.
+- **Hoạt động 14 ngày:** 52 commit.
 
 ## Ghi chú (giữ tay)
 
@@ -57,10 +57,10 @@ pie showData
 
 ## Hoạt động 14 ngày qua
 
-51 commit.
+52 commit.
 
+- 2026-12-01 0561419 Merge feat/hybrid-hands-skill-map: kiểm skill bắt buộc theo brief (0.75.0)
+- 2026-12-01 5b926fb feat(hybrid-hands): kiểm skill bắt buộc theo brief
+- 2026-12-01 32175cf docs(status): tự cập nhật trang tình hình
 - 2026-12-01 e42faa4 Merge branch 'main' of https://github.com/PhanAnh1001/claude-plugins
 - 2026-12-01 0a9391c feat(hybrid-hands): luật DB/CONTAINER TEST — chỉ tạo khi bắt buộc, ai tạo thì dọn (0.74.0)
-- 2026-11-30 65da518 docs(status): tự cập nhật trang tình hình
-- 2026-11-30 70b8ef2 feat(jira-tools): jira-cli version update (1.4.0)
-- 2026-11-30 1327fef fix(goal-rotation): 0.1.1 mô tả Mod tự đặt Goal trong phiên đã có lượt
