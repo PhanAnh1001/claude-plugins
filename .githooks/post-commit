@@ -1,7 +1,11 @@
 #!/bin/sh
-# Mirror Claude plugin content changed by this commit into codex-plugins
-# (copy, version, reinstall in Codex, local commit there). Never blocks the commit.
+# After each commit: (1) mirror changed plugins into codex-plugins (skills, version,
+# README/CHANGELOG, reinstall in Codex, local commit there); (2) update every Claude
+# Code install (all scopes, all profiles) of changed plugins to the source version.
+# Never blocks the commit.
 root=$(git rev-parse --show-toplevel) || exit 0
 python3 -I "$root/scripts/codex_sync.py" --changed-in HEAD --install --commit \
   || echo "codex-sync: đồng bộ sang Codex lỗi; chạy lại: python3 scripts/codex_sync.py --install --commit" >&2
+python3 -I "$root/scripts/claude_refresh.py" --changed-in HEAD \
+  || echo "claude-refresh: cập nhật bản cài Claude lỗi; chạy lại: python3 scripts/claude_refresh.py" >&2
 exit 0

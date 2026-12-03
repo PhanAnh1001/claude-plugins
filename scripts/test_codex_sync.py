@@ -89,3 +89,17 @@ def test_note_after_frontmatter_and_shebang(tmp_path):
     assert py.read_text().splitlines()[0] == "#!/usr/bin/env python3"
     assert py.read_text().splitlines()[1].startswith("# Bản sinh tự động") and py.stat().st_mode & 0o111
     assert (x_plugin / "skills/a/data.json").read_text() == "{}\n"
+
+
+def test_files_mapping_copies_readme_with_note(tmp_path):
+    claude, codex, registry, x_plugin = make_trees(tmp_path)
+    (claude / "demo/README.codex.md").write_text("# demo (Codex)\n")
+    reg = json.loads(registry.read_text())
+    reg["demo"]["files"] = {"demo/README.codex.md": "demo/README.md"}
+    registry.write_text(json.dumps(reg))
+    assert run(claude, codex, registry).returncode == 0
+    text = (codex / "demo/README.md").read_text()
+    assert text.startswith("<!-- Bản sinh tự động từ claude-plugins: demo/README.codex.md.")
+    assert text.endswith("\n\n# demo (Codex)\n")
+    again = run(claude, codex, registry, "--check")
+    assert again.returncode == 0 and "đã khớp" in again.stdout

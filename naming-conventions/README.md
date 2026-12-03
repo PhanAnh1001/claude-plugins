@@ -23,9 +23,8 @@ claude plugin marketplace add ./naming-conventions
 claude plugin install naming-conventions@naming-conventions-local --scope user
 ```
 
-Khi sửa: tăng `version` trong `plugins/naming-conventions/.claude-plugin/plugin.json`, ghi CHANGELOG, chạy
-`claude plugin marketplace update naming-conventions-local` rồi
-`claude plugin update naming-conventions@naming-conventions-local`. Bên Codex tự cập nhật theo mục 2.
+Khi sửa: tăng `version` trong `plugins/naming-conventions/.claude-plugin/plugin.json`, ghi CHANGELOG rồi commit; hook
+`post-commit` của repo tự cập nhật mọi bản cài Claude (`scripts/claude_refresh.py`). Bên Codex tự cập nhật theo mục 2.
 
 ## 2. Nguồn chuẩn và đồng bộ sang Codex
 

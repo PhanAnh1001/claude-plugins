@@ -59,7 +59,8 @@ Sol có quyền dữ liệu như Opus; luật không giao secret/dữ liệu kh�
 - `hybrid-hands/plugins/hybrid-hands/skills/`: ext-hand, paseo, side-session, limit-watch, new-agent-paseo; `agents/`, `templates/`, `scripts/`, `hooks/`: policy và launcher.
 - `hybrid-hands/tests/`: test Python/fixtures giả.
 - `statusline/`: plugin riêng, chỉ sửa khi brief giao rõ; UI bỏ giờ bắt đầu.
-- `scripts/codex_sync.py` + `scripts/codex-sync.json`: plugin có trong registry được hook `.githooks/post-commit` tự chép sang `../codex-plugins` (dòng chú thích nguồn trong từng file, version, `codex plugin add`, commit riêng đường dẫn đó), `.githooks/pre-push` push `codex-plugins` main; không sửa tay bản Codex của plugin đó.
+- `scripts/codex_sync.py` + `scripts/codex-sync.json`: plugin có trong registry được hook `.githooks/post-commit` tự chép sang `../codex-plugins` (dòng chú thích nguồn trong từng file, version, `codex plugin add`, commit riêng đường dẫn đó), `.githooks/pre-push` push `codex-plugins` main; không sửa tay bản Codex của plugin đó (README Codex sửa ở `<plugin>/README.codex.md`).
+- `scripts/claude_refresh.py`: hook `post-commit` cập nhật mọi bản cài Claude (mọi scope, `~/.claude` và `~/.claude-hand`) của plugin vừa đổi lên version nguồn.
 
 Theo dõi phiên/hand (người dùng chốt 16/11/2026 bỏ hh-ps, pane cây và panel Paseo, bản 0.66.0): app/daemon Paseo (agent và subagent), `side-session ls/watch`, `hand-ext status/report`, statusline.
 

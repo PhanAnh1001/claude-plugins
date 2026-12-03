@@ -3,7 +3,9 @@
 
 Registry: scripts/codex-sync.json maps a plugin name to its Claude source dir
 (relative to this repo), its Codex package dir (relative to the codex-plugins
-checkout), the sub-paths to mirror and the Codex marketplace name.
+checkout), the sub-paths to mirror, the Codex marketplace name and optional
+"files": single files mapped from this repo to the codex-plugins checkout (the
+Codex README and CHANGELOG), so nothing in the Codex package is edited by hand.
 
 Usage:
   codex_sync.py [NAME ...] [--changed-in REV] [--codex-root DIR] [--check] [--install] [--commit]
@@ -119,7 +121,26 @@ def changed_plugins(registry: dict, rev: str) -> list[str]:
         ["git", "-C", str(REPO), "diff-tree", "--no-commit-id", "--name-only", "-r", "--root", rev],
         capture_output=True, text=True, check=True,
     ).stdout.splitlines()
-    return [name for name, e in registry.items() if any(f.startswith(e["claude"] + "/") for f in out)]
+    return [name for name, e in registry.items()
+            if any(f.startswith(e["claude"] + "/") or f in e.get("files", {}) for f in out)]
+
+
+def sync_files(entry: dict, codex_root: Path, write: bool) -> tuple[list[str], list[str]]:
+    """Mirror the entry's single files (with the note). Returns (changes, errors)."""
+    changes, errors = [], []
+    for src_rel, dst_rel in entry.get("files", {}).items():
+        src, dst = CLAUDE_ROOT / src_rel, codex_root / dst_rel
+        if not src.is_file():
+            errors.append(f"thiếu file nguồn {src_rel}")
+            continue
+        want = render(src, src_rel)
+        if dst.is_file() and dst.read_bytes() == want:
+            continue
+        changes.append(f"copy {src_rel} -> {dst_rel}")
+        if write:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(want)
+    return changes, errors
 
 
 def install(name: str, entry: dict, codex_root: Path, version: str) -> str:
@@ -139,6 +160,7 @@ def commit(codex_root: Path, entries: dict[str, dict], rev: str) -> str:
     for e in entries.values():
         paths += [f"{e['codex']}/{sub}" for sub in e["paths"]]
         paths.append(f"{e['codex']}/.codex-plugin/plugin.json")
+        paths += list(e.get("files", {}).values())
     git = ["git", "-C", str(codex_root)]
     subprocess.run(git + ["add", "--", *paths], check=True)
     if subprocess.run(git + ["diff", "--cached", "--quiet", "--", *paths]).returncode == 0:
@@ -193,12 +215,16 @@ def main(argv: list[str] | None = None) -> int:
             changes.append(f"version {have} -> {want}")
             if not args.check:
                 set_version(manifest, want)
+        package_changed = bool(changes)  # skills or version: Codex must reinstall
+        file_changes, file_errors = sync_files(entry, codex_root, write=not args.check)
+        changes += file_changes
+        problems += [f"{name}: {e}" for e in file_errors]
         drift |= bool(changes)
         print(f"codex-sync {name}: " + ("; ".join(changes) if changes else "đã khớp"))
         if args.check:
             continue
         synced[name] = entry
-        if args.install and changes:
+        if args.install and package_changed:
             err = install(name, entry, codex_root, want)
             if err:
                 problems.append(f"{name}: {err}")

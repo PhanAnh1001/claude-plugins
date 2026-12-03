@@ -15,12 +15,17 @@
   `claude plugin marketplace add <thư-mục-repo>/<plugin>` rồi
   `claude plugin install <plugin>@<plugin>-local --scope user`; chi tiết trong README của
   từng thư mục con.
-- **Việc cần làm khi sửa plugin:** tăng `version` trong `plugin.json`, chạy
-  `claude plugin validate`, rồi `claude plugin marketplace update` và `claude plugin update`.
+- **Việc cần làm khi sửa plugin:** tăng `version` trong `plugin.json`, chạy `claude plugin validate`
+  rồi commit. Hook `post-commit` chạy `scripts/claude_refresh.py`: mọi bản cài Claude của plugin vừa đổi
+  (scope user, project, local ở mọi repo; hồ sơ `~/.claude` và `~/.claude-hand`) được
+  `claude plugin marketplace update` và `claude plugin update` lên version nguồn; bản cài ở thư mục không
+  còn thì bỏ qua và đếm. Phiên đang mở nạp code mới bằng `/reload-plugins` hoặc mở lại.
 - **Đồng bộ sang Codex:** plugin khai báo trong `scripts/codex-sync.json` (hiện `goal-rotation`, `machine-guard`, `naming-conventions`) được hook
   `post-commit` tự chép sang checkout `../codex-plugins` (mỗi file có dòng chú thích "bản sinh tự động, sửa ở nguồn"), cài lại trong Codex và commit bên đó; `pre-push`
   push `codex-plugins` main cùng lúc. Clone mới bật hook một lần: `git -C <thư-mục-repo> config core.hooksPath .githooks`.
-  Kiểm lệch tay: `python3 scripts/codex_sync.py --check`.
+  README và CHANGELOG bên Codex cũng sinh tự động, từ `<plugin>/README.codex.md` và
+  `<plugin>/plugins/<plugin>/CHANGELOG.md`. Kiểm lệch tay: `python3 scripts/codex_sync.py --check`;
+  xem trước bản cài Claude cần cập nhật: `python3 scripts/claude_refresh.py --dry-run`.
 
 ## Danh sách plugin
 
@@ -71,9 +76,10 @@ cần thêm một bước setup (skill `statusline:setup`), xem `statusline/READ
 ```sh
 claude plugin validate <thư-mục-repo>/<thư-mục-con>
 claude plugin validate <thư-mục-repo>/<thư-mục-con>/plugins/<plugin>
-claude plugin marketplace update <plugin>-local
-claude plugin update <plugin>@<plugin>-local
+git -C <thư-mục-repo> commit ...   # hook cập nhật mọi bản cài Claude và bản Codex
 ```
 
-Marketplace kiểu thư mục chép plugin vào cache lúc cài; luôn tăng `version` trước khi cập nhật
-để bản cache được làm mới.
+Claude Code đọc plugin của marketplace kiểu thư mục thẳng từ thư mục nguồn (`readFromFolder` trong
+`claude plugin list --json`), nên sửa nội dung chỉ cần `/reload-plugins` hoặc mở lại phiên; tăng `version`
+để sổ cài đặt và bản Codex (Codex chép vào cache theo version) cùng cập nhật. Chạy tay khi cần:
+`python3 scripts/claude_refresh.py [plugin ...]` (không tên = mọi plugin).

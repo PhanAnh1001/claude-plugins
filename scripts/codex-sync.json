@@ -2,19 +2,37 @@
   "goal-rotation": {
     "claude": "goal-rotation/plugins/goal-rotation",
     "codex": "goal-rotation/plugins/goal-rotation",
-    "paths": ["skills"],
-    "marketplace": "goal-rotation-local"
+    "paths": [
+      "skills"
+    ],
+    "marketplace": "goal-rotation-local",
+    "files": {
+      "goal-rotation/README.codex.md": "goal-rotation/README.md",
+      "goal-rotation/plugins/goal-rotation/CHANGELOG.md": "goal-rotation/CHANGELOG.md"
+    }
   },
   "machine-guard": {
     "claude": "machine-guard/plugins/machine-guard",
     "codex": "machine-guard/plugins/machine-guard",
-    "paths": ["skills"],
-    "marketplace": "machine-guard-local"
+    "paths": [
+      "skills"
+    ],
+    "marketplace": "machine-guard-local",
+    "files": {
+      "machine-guard/README.codex.md": "machine-guard/README.md",
+      "machine-guard/plugins/machine-guard/CHANGELOG.md": "machine-guard/CHANGELOG.md"
+    }
   },
   "naming-conventions": {
     "claude": "naming-conventions/plugins/naming-conventions",
     "codex": "naming-conventions/plugins/naming-conventions",
-    "paths": ["skills"],
-    "marketplace": "naming-conventions-local"
+    "paths": [
+      "skills"
+    ],
+    "marketplace": "naming-conventions-local",
+    "files": {
+      "naming-conventions/README.codex.md": "naming-conventions/README.md",
+      "naming-conventions/plugins/naming-conventions/CHANGELOG.md": "naming-conventions/CHANGELOG.md"
+    }
   }
 }

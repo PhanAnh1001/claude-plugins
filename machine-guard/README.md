@@ -26,9 +26,8 @@ claude plugin marketplace add ./machine-guard
 claude plugin install machine-guard@machine-guard-local --scope user
 ```
 
-Khi sửa: tăng `version` trong `plugins/machine-guard/.claude-plugin/plugin.json`, ghi CHANGELOG, chạy
-`claude plugin marketplace update machine-guard-local` rồi `claude plugin update machine-guard@machine-guard-local`.
-Bên Codex tự cập nhật theo mục 2.
+Khi sửa: tăng `version` trong `plugins/machine-guard/.claude-plugin/plugin.json`, ghi CHANGELOG rồi commit; hook
+`post-commit` của repo tự cập nhật mọi bản cài Claude (`scripts/claude_refresh.py`). Bên Codex tự cập nhật theo mục 2.
 
 ## 2. Nguồn chuẩn và đồng bộ sang Codex
 
