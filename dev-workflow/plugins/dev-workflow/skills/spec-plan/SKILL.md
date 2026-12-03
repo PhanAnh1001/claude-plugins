@@ -64,6 +64,9 @@ description: Create or update the design (spec), the implementation plan and ADR
   task per reviewable unit, in the template's exact line format (the trace script parses it):
   `- [ ] T-<feature>-NN <description> — covers: FR-<feature>-001, E-<feature>-002 — estimate: 2h`.
   Plain bullets are allowed only for notes and decisions, which are not work.
+- `estimate:` is active agent session time, the unit the worklog measures (see `dev-workflow:jira-workflow`
+  §3): most tasks 0.25-0.5h, a task with a long machine-bound run more. The tasks add up to the issue estimate,
+  calibrated against the logged time of similar past issues; never price tasks at human typing speed.
   Every ID in the design's `implements` is covered by at least one task.
 - Include a test task (or test sub-item) for every ID whose `Verify by` names a test, and for every
   `E-…` case. Add a "Verification" section with the gate commands from `gate.commands`.

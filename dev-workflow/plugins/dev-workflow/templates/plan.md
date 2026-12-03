@@ -33,12 +33,12 @@ Mọi việc đều là một dòng ô tích (không dùng gạch đầu dòng t
 
 ### 1. <Nhóm việc 1, ví dụ: dữ liệu và migration>
 
-- [ ] T-<feature>-01 <mô tả việc> — covers: <FR-feature-001> — estimate: <2h>
-- [ ] T-<feature>-02 <mô tả việc> — covers: <FR-feature-001>, <E-feature-001> — estimate: <1h>
+- [ ] T-<feature>-01 <mô tả việc> — covers: <FR-feature-001> — estimate: <0.5h>
+- [ ] T-<feature>-02 <mô tả việc> — covers: <FR-feature-001>, <E-feature-001> — estimate: <0.25h>
 
 ### 2. <Nhóm việc 2, ví dụ: API và giao diện>
 
-- [ ] T-<feature>-03 <mô tả việc> — covers: <FR-feature-002> — estimate: <3h>
+- [ ] T-<feature>-03 <mô tả việc> — covers: <FR-feature-002> — estimate: <1h>
 
 ## Kiểm chứng
 
