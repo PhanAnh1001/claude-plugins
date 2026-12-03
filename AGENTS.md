@@ -59,6 +59,7 @@ Sol có quyền dữ liệu như Opus; luật không giao secret/dữ liệu kh�
 - `hybrid-hands/plugins/hybrid-hands/skills/`: ext-hand, paseo, side-session, limit-watch, new-agent-paseo; `agents/`, `templates/`, `scripts/`, `hooks/`: policy và launcher.
 - `hybrid-hands/tests/`: test Python/fixtures giả.
 - `statusline/`: plugin riêng, chỉ sửa khi brief giao rõ; UI bỏ giờ bắt đầu.
+- `scripts/codex_sync.py` + `scripts/codex-sync.json`: plugin có trong registry được hook `.githooks/post-commit` tự chép sang `../codex-plugins` (version, `codex plugin add`, commit riêng đường dẫn đó), `.githooks/pre-push` push `codex-plugins` main; không sửa tay bản Codex của plugin đó.
 
 Theo dõi phiên/hand (người dùng chốt 16/11/2026 bỏ hh-ps, pane cây và panel Paseo, bản 0.66.0): app/daemon Paseo (agent và subagent), `side-session ls/watch`, `hand-ext status/report`, statusline.
 

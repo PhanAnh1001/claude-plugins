@@ -2,7 +2,7 @@
 
 ## Tóm tắt
 
-Marketplace `machine-guard-local` chứa plugin Claude Code `machine-guard` 0.1.0 với hai skill giữ máy
+Marketplace `machine-guard-local` chứa plugin Claude Code `machine-guard` 0.1.1 với hai skill giữ máy
 không cạn bộ nhớ và giải thích panic:
 
 - `safe-search`: chọn công cụ tìm an toàn (`rg` thay `git grep -i` trên `HEAD`) và bọc lệnh nặng bằng
@@ -28,17 +28,15 @@ claude plugin install machine-guard@machine-guard-local --scope user
 
 Khi sửa: tăng `version` trong `plugins/machine-guard/.claude-plugin/plugin.json`, ghi CHANGELOG, chạy
 `claude plugin marketplace update machine-guard-local` rồi `claude plugin update machine-guard@machine-guard-local`.
+Bên Codex tự cập nhật theo mục 2.
 
 ## 2. Nguồn chuẩn và đồng bộ sang Codex
 
-Nguồn chuẩn là `plugins/machine-guard/skills/` ở đây. Sau khi sửa, chép sang Codex (đường dẫn tuyệt đối
-tới hai checkout, không `cd`):
-
-```sh
-rsync -a --delete <claude-plugins>/machine-guard/plugins/machine-guard/skills/ <codex-plugins>/machine-guard/plugins/machine-guard/skills/
-```
-
-rồi tăng version bên Codex và chạy `codex plugin add machine-guard@machine-guard-local --json`.
+Nguồn chuẩn là `plugins/machine-guard/skills/` ở đây; bản Codex sinh tự động, không sửa tay. Plugin được
+khai báo trong `scripts/codex-sync.json` của repo. Mỗi commit có đổi `machine-guard/plugins/machine-guard/`
+thì hook `post-commit` chạy `scripts/codex_sync.py`: chép skill sang `codex-plugins`, đặt version Codex bằng
+version Claude, chạy `codex plugin add` và kiểm cache, rồi commit riêng các đường dẫn đó bên `codex-plugins`.
+Hook `pre-push` push `codex-plugins` main khi `claude-plugins` main được push. Chi tiết ở README gốc của repo.
 
 ## Social listening
 

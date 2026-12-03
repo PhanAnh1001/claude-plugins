@@ -17,6 +17,10 @@
   từng thư mục con.
 - **Việc cần làm khi sửa plugin:** tăng `version` trong `plugin.json`, chạy
   `claude plugin validate`, rồi `claude plugin marketplace update` và `claude plugin update`.
+- **Đồng bộ sang Codex:** plugin khai báo trong `scripts/codex-sync.json` (hiện `machine-guard`) được hook
+  `post-commit` tự chép sang checkout `../codex-plugins`, cài lại trong Codex và commit bên đó; `pre-push`
+  push `codex-plugins` main cùng lúc. Clone mới bật hook một lần: `git -C <thư-mục-repo> config core.hooksPath .githooks`.
+  Kiểm lệch tay: `python3 scripts/codex_sync.py --check`.
 
 ## Danh sách plugin
 

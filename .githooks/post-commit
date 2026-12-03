@@ -1,0 +1,7 @@
+#!/bin/sh
+# Mirror Claude plugin content changed by this commit into codex-plugins
+# (copy, version, reinstall in Codex, local commit there). Never blocks the commit.
+root=$(git rev-parse --show-toplevel) || exit 0
+python3 -I "$root/scripts/codex_sync.py" --changed-in HEAD --install --commit \
+  || echo "codex-sync: đồng bộ sang Codex lỗi; chạy lại: python3 scripts/codex_sync.py --install --commit" >&2
+exit 0

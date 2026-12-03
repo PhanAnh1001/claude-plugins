@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-12-03
+
+Tóm tắt: bản Codex được đồng bộ tự động, không còn bước chép tay.
+
+- Plugin khai báo trong `scripts/codex-sync.json`; hook `post-commit` chạy `scripts/codex_sync.py` (chép
+  skill, đặt version Codex, `codex plugin add`, kiểm cache, commit bên `codex-plugins`), `pre-push` push
+  `codex-plugins` main.
+
 ## 0.1.0 — 2026-12-03
 
 Tóm tắt: bản đầu, ra đời sau panic `watchdog timeout` ngày 02/12/2026 do một `git grep` trên nhiều repo làm

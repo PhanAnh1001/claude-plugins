@@ -1,0 +1,8 @@
+{
+  "machine-guard": {
+    "claude": "machine-guard/plugins/machine-guard",
+    "codex": "machine-guard/plugins/machine-guard",
+    "paths": ["skills"],
+    "marketplace": "machine-guard-local"
+  }
+}
