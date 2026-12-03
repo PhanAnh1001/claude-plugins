@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-03
+
+Tóm tắt: luật chọn ngôn ngữ theo người đọc. Máy và developer đọc (code, khoá, mã, file và thư mục của repo) dùng
+tiếng Anh; người dùng sản phẩm (chữ trên giao diện, thông báo, tên file tải xuống) theo ngôn ngữ cấu hình của người
+dùng; báo cáo, tài liệu và câu mô tả test theo ngôn ngữ đặt trong `AGENTS.md`.
+
 ## 0.1.1 — 2026-12-03
 
 Tóm tắt: `SKILL.md` trong bản Codex có dòng chú thích "bản sinh tự động, sửa ở nguồn"; nội dung skill không đổi.

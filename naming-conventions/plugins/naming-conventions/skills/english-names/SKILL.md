@@ -9,8 +9,12 @@ description: Keep every machine-facing name in English - code identifiers, datab
 
 - **Purpose:** names that programs store, match or exchange stay stable, searchable and readable by every
   developer and tool, whatever language the users speak.
-- **Rule:** machine-facing names are English `snake_case` (or the language's identifier convention);
-  human-facing text follows the project language (Vietnamese with diacritics in Vietnamese projects).
+- **Rule by audience:**
+  - Machines and developers (code, stored keys, codes, repository files and directories): English `snake_case`
+    or the language's identifier convention.
+  - End users of the product (UI text, messages, names of files they download): the user's configured
+    language, or the product's language when there is no setting. Do not rename these to English.
+  - Human readers of reports and docs: the language the repo's `AGENTS.md` / `CLAUDE.md` sets.
 - **Never:** turn a label into a key by transliteration (`Ngày kiểm tra` -> `ngay_kiem_tra` is wrong;
   `inspection_date` is right).
 - **Generated keys:** ask the model or author for an English key, validate `^[a-z][a-z0-9_]*$`, fall back to
@@ -31,15 +35,22 @@ description: Keep every machine-facing name in English - code identifiers, datab
 - Keys inside user-defined schemas: field keys and table keys of an extraction template, role keys,
   column keys of a table field.
 - Codes and slugs: template codes, preset codes, permission codes, feature names.
-- File and directory names (kebab-case, or the language's convention for source files).
+- File and directory names in the repository and in storage that programs read (kebab-case, or the
+  language's convention for source files).
 - Environment variables, metric names, event names, log field names.
 - Branch names: follow `dev-workflow` `dev-triage` §5 (already English).
 
-### 1.2 Human-facing text: project language
+### 1.2 Human-facing text: the reader's language
 
-- Labels, hints, aliases, placeholders and every UI string.
-- Error and status messages shown to people; notification text.
-- The natural-language part of prompts, vocabulary values (synonyms users type), docs and reports.
+- **End users:** labels, hints, aliases, placeholders and every UI string; error and status messages;
+  notification text; names of files users download or export (for example `nhat-ky-he-thong.xlsx` stays as
+  is in a Vietnamese product). They follow the user's configured language, or the product's language when
+  there is no setting.
+- **Models:** the natural-language part of prompts and vocabulary values (synonyms users type) follow the
+  language of the documents and users.
+- **Report and doc readers:** docs, reports, test descriptions written as sentences (`it("hiện bảng khi…")`)
+  follow the language the repo's `AGENTS.md` / `CLAUDE.md` sets. Test function names are identifiers and
+  stay English.
 
 A field therefore has two parts: `key: inspection_date` (machine) and `label: Ngày kiểm tra` (human).
 Show the label, store and match on the key.
