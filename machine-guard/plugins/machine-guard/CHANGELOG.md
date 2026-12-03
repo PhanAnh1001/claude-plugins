@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — 2026-12-03
+
+Tóm tắt: mỗi file trong bản Codex có dòng chú thích "bản sinh tự động, sửa ở nguồn".
+
+- `SKILL.md` có chú thích sau frontmatter, script Python có chú thích sau dòng shebang; nội dung skill không đổi.
+
 ## 0.1.1 — 2026-12-03
 
 Tóm tắt: bản Codex được đồng bộ tự động, không còn bước chép tay.

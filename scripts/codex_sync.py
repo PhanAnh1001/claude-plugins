@@ -17,13 +17,16 @@ Usage:
 
 Mirroring copies every file under each listed sub-path, deletes files that no
 longer exist in the source, skips caches, and sets the Codex manifest version
-to the Claude manifest version. The Git hooks in .githooks/ call this script.
+to the Claude manifest version. Text files that take comments (.md, .py, .sh,
+.js, .mjs) get one generated-copy note naming their source: in Markdown after
+the frontmatter (or at the top), in scripts after the shebang (or at the top).
+The Git hooks in .githooks/ call this script.
 """
 from __future__ import annotations
 
 import argparse
-import filecmp
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -33,6 +36,10 @@ REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "scripts" / "codex-sync.json"
 CLAUDE_ROOT = REPO  # overridable for tests (--claude-root)
 SKIP = {"__pycache__", ".pytest_cache", ".DS_Store", ".ruff_cache"}
+NOTE = "Bản sinh tự động từ claude-plugins: {origin}. Sửa ở nguồn đó, không sửa bản này."
+COMMENT = {".md": ("<!-- ", " -->"), ".py": ("# ", ""), ".sh": ("# ", ""),
+           ".js": ("// ", ""), ".mjs": ("// ", "")}
+FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
 
 
 def load_registry(path: Path = REGISTRY) -> dict:
@@ -51,21 +58,45 @@ def files_under(root: Path) -> dict[str, Path]:
     return out
 
 
-def plan(src: Path, dst: Path) -> list[tuple[str, str]]:
-    """Return (action, relative path) pairs needed to make dst mirror src."""
+def render(path: Path, origin: str | None) -> bytes:
+    """Content the Codex copy should hold: the source, plus the note when origin is given."""
+    data = path.read_bytes()
+    style = COMMENT.get(path.suffix)
+    if origin is None or style is None:
+        return data
+    text = data.decode("utf-8")
+    line = f"{style[0]}{NOTE.format(origin=origin)}{style[1]}\n"
+    if path.suffix == ".md":
+        head = FRONTMATTER.match(text)
+        if head:
+            return (text[: head.end()] + "\n" + line + text[head.end():]).encode()
+        return (line + "\n" + text).encode()
+    if text.startswith("#!"):
+        first, _, rest = text.partition("\n")
+        return f"{first}\n{line}{rest}".encode()
+    return (line + text).encode()
+
+
+def plan(src: Path, dst: Path, origin: str | None = None) -> list[tuple[str, str]]:
+    """Return (action, relative path) pairs needed to make dst mirror src.
+
+    origin (the source path shown in the note) turns the generated-copy note on;
+    without it files are compared byte for byte (used to check the Codex cache).
+    """
     s, d = files_under(src), files_under(dst)
     actions = [("copy", rel) for rel, p in sorted(s.items())
-               if rel not in d or not filecmp.cmp(p, d[rel], shallow=False)]
+               if rel not in d or d[rel].read_bytes() != render(p, origin and f"{origin}/{rel}")]
     actions += [("delete", rel) for rel in sorted(set(d) - set(s))]
     return actions
 
 
-def apply(src: Path, dst: Path, actions: list[tuple[str, str]]) -> None:
+def apply(src: Path, dst: Path, actions: list[tuple[str, str]], origin: str) -> None:
     for action, rel in actions:
         target = dst / rel
         if action == "copy":
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src / rel, target)
+            target.write_bytes(render(src / rel, f"{origin}/{rel}"))
+            shutil.copymode(src / rel, target)
         else:
             target.unlink()
 
@@ -152,10 +183,11 @@ def main(argv: list[str] | None = None) -> int:
         changes = []
         for sub in entry["paths"]:
             src, dst = CLAUDE_ROOT / entry["claude"] / sub, codex_root / entry["codex"] / sub
-            actions = plan(src, dst)
+            origin = f"{entry['claude']}/{sub}"
+            actions = plan(src, dst, origin)
             changes += [f"{a} {sub}/{rel}" for a, rel in actions]
             if actions and not args.check:
-                apply(src, dst, actions)
+                apply(src, dst, actions, origin)
         manifest, want, have = manifest_versions(entry, codex_root)
         if want != have:
             changes.append(f"version {have} -> {want}")

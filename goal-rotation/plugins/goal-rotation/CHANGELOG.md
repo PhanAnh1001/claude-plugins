@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 — 2026-12-03
+
+Tóm tắt: bản Codex được đồng bộ tự động khi commit; bỏ bước chép skill sang `three-days-apps`.
+
+- Plugin khai báo trong `scripts/codex-sync.json`: hook `post-commit` chép skill sang `codex-plugins`, đặt
+  version, cài lại trong Codex và commit bên đó; `pre-push` push `codex-plugins` main.
+- Xoá `scripts/sync-session-handoff.mjs`. Bản `.claude/skills/session-handoff/` của `three-days-apps` không
+  còn nhận nội dung từ plugin này.
+- Chú thích bản sinh trong file Codex đổi thành dòng chung của `codex_sync.py`, ghi đường dẫn nguồn từng file.
+
 ## 0.1.1 — 2026-11-30
 
 Tóm tắt: skill mô tả đúng Mod `project-goals` 0.1.4 của `three-days-apps`, tự đặt Goal cả trong phiên đã có lượt khi phiên chưa có Goal.

@@ -1,6 +1,6 @@
 {
   "name": "machine-guard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Tìm kiếm an toàn bộ nhớ, bọc lệnh nặng bằng trần RAM, chẩn đoán kernel panic macOS.",
   "author": {
     "name": "PhanAnh1001"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-03
+
+Tóm tắt: `SKILL.md` trong bản Codex có dòng chú thích "bản sinh tự động, sửa ở nguồn"; nội dung skill không đổi.
+
 ## 0.1.0 — 2026-12-03
 
 Tóm tắt: bản đầu, skill `english-names` ghi luật mọi tên máy đọc là tiếng Anh.

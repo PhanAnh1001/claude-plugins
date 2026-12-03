@@ -2,7 +2,7 @@
 
 ## Tóm tắt
 
-Marketplace `goal-rotation-local` chứa plugin Claude Code `goal-rotation` 0.1.0 với skill `session-handoff`. Skill hướng dẫn mở hồ sơ Goal, đọc bàn giao và ghi tiến độ để phiên sau làm tiếp. Bản này đóng gói skill và khuôn bàn giao. Việc đăng ký hook, trình xử lý tự đổi phiên và cấu hình Paseo vẫn thuộc đợt triển khai riêng.
+Marketplace `goal-rotation-local` chứa plugin Claude Code `goal-rotation` 0.1.2 với skill `session-handoff`. Skill hướng dẫn mở hồ sơ Goal, đọc bàn giao và ghi tiến độ để phiên sau làm tiếp. Bản này đóng gói skill và khuôn bàn giao. Việc đăng ký hook, trình xử lý tự đổi phiên và cấu hình Paseo vẫn thuộc đợt triển khai riêng.
 
 ## 1. Kiểm và cài
 
@@ -24,16 +24,9 @@ Mở lại Claude Code trong checkout dự án và chạy `/goal-rotation:sessio
 
 ## 2. Nguồn chuẩn và đồng bộ
 
-Sửa nội dung skill và khuôn tại [nguồn chuẩn Claude Code](plugins/goal-rotation/skills/session-handoff/SKILL.md). Hai bản sinh ra từ nguồn này nằm tại `goal-rotation/plugins/goal-rotation/skills/session-handoff/` bên Codex và tại `.claude/skills/session-handoff/` bên `three-days-apps`. Các script và hồ sơ hiện có thuộc checkout dự án.
+Sửa skill và khuôn tại [nguồn chuẩn Claude Code](plugins/goal-rotation/skills/session-handoff/SKILL.md). Bản Codex tại `codex-plugins/goal-rotation/plugins/goal-rotation/skills/` là bản sinh: hook `post-commit` của repo này chạy `scripts/codex_sync.py` (khai báo trong `scripts/codex-sync.json`) để chép skill kèm dòng chú thích nguồn, đặt version Codex bằng version Claude, cài lại trong Codex và commit bên `codex-plugins`; `pre-push` push `codex-plugins` main. Không sửa tay bản Codex.
 
-Từ thư mục `goal-rotation/`, truyền root của hai checkout bằng đường dẫn tuyệt đối:
-
-```sh
-node scripts/sync-session-handoff.mjs --codex-root /path/to/codex-plugins --project-root /path/to/three-days-apps
-node scripts/sync-session-handoff.mjs --codex-root /path/to/codex-plugins --project-root /path/to/three-days-apps --check
-```
-
-Lệnh thứ nhất cập nhật hai bản sinh. Lệnh thứ hai kiểm độ khớp để dùng trước khi phát hành. [Lịch sử phiên bản](plugins/goal-rotation/CHANGELOG.md).
+Kiểm lệch từ root checkout `claude-plugins`: `python3 scripts/codex_sync.py goal-rotation --check`. Từ 0.1.2 plugin không còn chép skill sang `three-days-apps`; bản `.claude/skills/session-handoff/` của dự án đó do dự án tự giữ. [Lịch sử phiên bản](plugins/goal-rotation/CHANGELOG.md).
 
 ## 3. Nguồn và Social listening
 

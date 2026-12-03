@@ -2,7 +2,7 @@
 
 ## Tóm tắt
 
-Marketplace `machine-guard-local` chứa plugin Claude Code `machine-guard` 0.1.1 với hai skill giữ máy
+Marketplace `machine-guard-local` chứa plugin Claude Code `machine-guard` 0.1.2 với hai skill giữ máy
 không cạn bộ nhớ và giải thích panic:
 
 - `safe-search`: chọn công cụ tìm an toàn (`rg` thay `git grep -i` trên `HEAD`) và bọc lệnh nặng bằng

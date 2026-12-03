@@ -2,7 +2,7 @@
 
 ## Tóm tắt
 
-Marketplace `naming-conventions-local` chứa plugin Claude Code `naming-conventions` 0.1.0 với một skill:
+Marketplace `naming-conventions-local` chứa plugin Claude Code `naming-conventions` 0.1.1 với một skill:
 
 - `english-names`: mọi tên máy đọc (định danh code, bảng và cột DB, khoá JSON lưu trữ, khoá trường trong
   mẫu do người dùng định nghĩa, mã, slug, tên file) là tiếng Anh; chữ tiếng Việt chỉ ở nhãn, gợi ý, thông

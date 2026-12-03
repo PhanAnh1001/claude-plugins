@@ -46,8 +46,10 @@ def test_check_reports_drift_without_writing(tmp_path):
 def test_sync_mirrors_files_and_version(tmp_path):
     claude, codex, registry, x_plugin = make_trees(tmp_path)
     assert run(claude, codex, registry).returncode == 0
-    assert (x_plugin / "skills/a/SKILL.md").read_text() == "new skill\n"
-    assert (x_plugin / "skills/a/scripts/run.py").exists()
+    note = "Bản sinh tự động từ claude-plugins: demo/plugins/demo/skills/a/SKILL.md."
+    assert (x_plugin / "skills/a/SKILL.md").read_text().startswith(f"<!-- {note}")
+    assert (x_plugin / "skills/a/SKILL.md").read_text().endswith(" -->\n\nnew skill\n")
+    assert (x_plugin / "skills/a/scripts/run.py").read_text().startswith("# Bản sinh tự động")
     assert not (x_plugin / "skills/stale.md").exists()
     assert not (x_plugin / "skills/a/scripts/__pycache__").exists()
     manifest = json.loads((x_plugin / ".codex-plugin/plugin.json").read_text())
@@ -70,3 +72,20 @@ def test_commit_only_synced_paths(tmp_path):
     assert "chore(demo)" in r.stdout
     status = subprocess.run(git + ["status", "--short"], capture_output=True, text=True).stdout
     assert status.strip() == "?? demo/README.md"
+
+
+def test_note_after_frontmatter_and_shebang(tmp_path):
+    claude, codex, registry, x_plugin = make_trees(tmp_path)
+    skill = claude / "demo/plugins/demo/skills/a"
+    (skill / "SKILL.md").write_text("---\nname: a\n---\n\n# A\n")
+    (skill / "scripts/run.py").write_text("#!/usr/bin/env python3\nprint(1)\n")
+    (skill / "scripts/run.py").chmod(0o755)
+    (skill / "data.json").write_text("{}\n")
+    assert run(claude, codex, registry).returncode == 0
+    md = (x_plugin / "skills/a/SKILL.md").read_text().splitlines()
+    assert md[:4] == ["---", "name: a", "---", ""] and md[4].startswith("<!-- Bản sinh tự động")
+    assert md[5:] == ["", "# A"]
+    py = (x_plugin / "skills/a/scripts/run.py")
+    assert py.read_text().splitlines()[0] == "#!/usr/bin/env python3"
+    assert py.read_text().splitlines()[1].startswith("# Bản sinh tự động") and py.stat().st_mode & 0o111
+    assert (x_plugin / "skills/a/data.json").read_text() == "{}\n"

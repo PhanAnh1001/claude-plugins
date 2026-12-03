@@ -1,4 +1,10 @@
 {
+  "goal-rotation": {
+    "claude": "goal-rotation/plugins/goal-rotation",
+    "codex": "goal-rotation/plugins/goal-rotation",
+    "paths": ["skills"],
+    "marketplace": "goal-rotation-local"
+  },
   "machine-guard": {
     "claude": "machine-guard/plugins/machine-guard",
     "codex": "machine-guard/plugins/machine-guard",
