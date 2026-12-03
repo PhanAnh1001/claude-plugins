@@ -9,7 +9,7 @@
   `docs/solutions/`), `documenting-features` (danh sách tính năng cho người dùng cuối, trạng thái
   Đã có / Đang làm / Dự kiến), `saving-research` (lưu nghiên cứu vào `docs/research/`) và
   `reading-x-posts` (đọc, tìm và kiểm bài công khai trên X).
-- **Phiên bản.** 1.2.0. [Lịch sử phiên bản](CHANGELOG.md)
+- **Phiên bản.** 1.2.1. [Lịch sử phiên bản](CHANGELOG.md)
 - **Luật dự án ưu tiên:** đường dẫn, ngôn ngữ, giới hạn số dòng khai báo trong `AGENTS.md` /
   `CLAUDE.md` của dự án thắng giá trị mặc định của skill.
 - **Việc cần làm:** cài một lần ở scope `user` (mục Cài đặt); sau mỗi lần sửa skill thì tăng

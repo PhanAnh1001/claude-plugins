@@ -2,7 +2,11 @@
 
 ## Tóm tắt
 
-Bản 1.2.0 bổ sung skill đọc, tìm và kiểm bài công khai trên X cho nghiên cứu.
+Bản 1.2.1 ghi cách đọc nhiều bài X theo tài liệu oEmbed và cách xử lý HTTP 429.
+
+## 1.2.1 — 2026-12-03
+
+- Ghi rõ trạng thái hạn mức của oEmbed, cách bỏ link trùng, dùng `cache_age` và xử lý HTTP 429. [Tài liệu oEmbed của X](https://docs.x.com/x-for-websites/oembed-api) · [HTTP 429](https://www.rfc-editor.org/rfc/rfc6585#section-4)
 
 ## 1.2.0 — 2026-12-03
 
