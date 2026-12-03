@@ -1,6 +1,6 @@
 # claude-plugins
 
-Cập nhật 2026-12-02 · commit `0561419`
+Cập nhật 2026-12-03 · commit `de16821`
 
 ## Tóm tắt
 
@@ -8,7 +8,7 @@ Cập nhật 2026-12-02 · commit `0561419`
 - **Plan:** 9 đang mở, 3 xong / 12 plan.
 - **Đang chạy:** Plan: đồng bộ tài sản tài khoản (70%), Plan: hh-store (giai đoạn 1 + 2) (67%), Plan: hand-ext lưu brief/prompt/meta/timestamp và lệnh đo test code (hybrid-hands 0.22.0) (67%).
 - **Việc kế tiếp:** P1.2 — overlay Codex và ranh giới: file dự kiến account_sync_manifest.py, account_sync_as… — _Plan: đồng bộ tài sản tài kho…_.
-- **Hoạt động 14 ngày:** 52 commit.
+- **Hoạt động 14 ngày:** 60 commit.
 
 ## Ghi chú (giữ tay)
 
@@ -57,10 +57,10 @@ pie showData
 
 ## Hoạt động 14 ngày qua
 
-52 commit.
+60 commit.
 
-- 2026-12-01 0561419 Merge feat/hybrid-hands-skill-map: kiểm skill bắt buộc theo brief (0.75.0)
-- 2026-12-01 5b926fb feat(hybrid-hands): kiểm skill bắt buộc theo brief
-- 2026-12-01 32175cf docs(status): tự cập nhật trang tình hình
-- 2026-12-01 e42faa4 Merge branch 'main' of https://github.com/PhanAnh1001/claude-plugins
-- 2026-12-01 0a9391c feat(hybrid-hands): luật DB/CONTAINER TEST — chỉ tạo khi bắt buộc, ai tạo thì dọn (0.74.0)
+- 2026-12-03 de16821 fix(dev-workflow): 0.13.1 rút gọn mô tả skill jira-workflow dưới 1024 ký tự
+- 2026-12-03 3c1a373 feat(dev-workflow): 0.13.0 estimate theo thời gian phiên đo được, hiệu chỉnh bằng giờ log của issue cũ
+- 2026-12-03 57ba784 feat(codex-sync): chế độ port gộp ba chiều cho dev-workflow, summary-first-docs
+- 2026-12-03 f08c4f0 feat(plugin-sync): hook tự cập nhật mọi bản cài Claude, README/CHANGELOG Codex sinh tự động
+- 2026-12-03 3bbcf5e feat(naming-conventions): 0.2.0 - ngôn ngữ theo người đọc (máy/dev tiếng Anh, người dùng theo cấu hình, báo cáo theo AGENTS.md)
