@@ -24,6 +24,8 @@ description: Find or read public X (Twitter) posts, threads and articles for res
 2. Đối chiếu tên tác giả, URL và ngày đăng. oEmbed có thể chỉ trả đoạn mở đầu và không cung cấp nội dung các bài tiếp theo, video hoặc ảnh. Với URL `/article/`, tìm bài đăng `/status/` dẫn vào Article. Với thread, tìm từng bài gốc cần đọc. Khi chỉ có phần mở đầu, dùng tài liệu, bài blog hoặc bản phát hành do tác giả công bố để đối chiếu. Nếu dùng cache hay bản sao công khai, ghi rõ nguồn và mức độ đầy đủ.
 3. Nếu bài không mở được hoặc không đối chiếu được phần cần trích, ghi trạng thái ngay cạnh nhận định. Dẫn link bài X gốc và link bản đọc đầy đủ khi dùng bản đó. Một HTTP 200 cho phần nhúng chỉ xác nhận đã lấy được phần nhúng. [Tài liệu oEmbed của X](https://docs.x.com/x-for-websites/oembed-api)
 
+X ghi `Rate limited: No` cho oEmbed của bài đăng và timeline. Khi đọc nhiều link, loại trùng theo ID trước khi gọi và lưu đệm phản hồi thành công tối đa theo `cache_age`. Nếu gặp HTTP 429, chờ theo `Retry-After` nếu có, giảm nhịp và dừng lô nếu vẫn bị 429 sau khi thử lại. Kiểm hạn mức riêng khi dùng X API Search Posts. [oEmbed](https://docs.x.com/x-for-websites/oembed-api) · [X API Rate Limits](https://docs.x.com/x-api/fundamentals/rate-limits) · [HTTP 429](https://www.rfc-editor.org/rfc/rfc6585#section-4)
+
 ## Khi cần tìm bài mới
 
 1. Dùng tìm kiếm web có `site:x.com` hoặc tìm kiếm trực tiếp trên X. Thử cụm từ chính xác, tên tác giả hay dự án, và khoảng ngày khi hữu ích. Mở các URL gốc bằng quy trình trên. Loại trùng theo ID bài và tính các bài đăng lại cùng một công bố là một nguồn.
