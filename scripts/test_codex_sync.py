@@ -7,13 +7,16 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parent / "codex_sync.py"
 
 
+FM = "---\nname: a\ndescription: demo\n---\n"
+
+
 def make_trees(tmp_path):
     claude, codex = tmp_path / "claude", tmp_path / "codex"
     c_plugin, x_plugin = claude / "demo/plugins/demo", codex / "demo/plugins/demo"
     (c_plugin / ".claude-plugin").mkdir(parents=True)
     (c_plugin / ".claude-plugin/plugin.json").write_text(json.dumps({"name": "demo", "version": "0.2.0"}))
     (c_plugin / "skills/a/scripts").mkdir(parents=True)
-    (c_plugin / "skills/a/SKILL.md").write_text("new skill\n")
+    (c_plugin / "skills/a/SKILL.md").write_text(FM + "new skill\n")
     (c_plugin / "skills/a/scripts/run.py").write_text("print(1)\n")
     (c_plugin / "skills/a/scripts/__pycache__").mkdir()
     (c_plugin / "skills/a/scripts/__pycache__/run.pyc").write_bytes(b"x")
@@ -47,8 +50,8 @@ def test_sync_mirrors_files_and_version(tmp_path):
     claude, codex, registry, x_plugin = make_trees(tmp_path)
     assert run(claude, codex, registry).returncode == 0
     note = "Bản sinh tự động từ claude-plugins: demo/plugins/demo/skills/a/SKILL.md."
-    assert (x_plugin / "skills/a/SKILL.md").read_text().startswith(f"<!-- {note}")
-    assert (x_plugin / "skills/a/SKILL.md").read_text().endswith(" -->\n\nnew skill\n")
+    text = (x_plugin / "skills/a/SKILL.md").read_text()
+    assert text.startswith(FM + f"\n<!-- {note}") and text.endswith(" -->\nnew skill\n")
     assert (x_plugin / "skills/a/scripts/run.py").read_text().startswith("# Bản sinh tự động")
     assert not (x_plugin / "skills/stale.md").exists()
     assert not (x_plugin / "skills/a/scripts/__pycache__").exists()
@@ -77,14 +80,14 @@ def test_commit_only_synced_paths(tmp_path):
 def test_note_after_frontmatter_and_shebang(tmp_path):
     claude, codex, registry, x_plugin = make_trees(tmp_path)
     skill = claude / "demo/plugins/demo/skills/a"
-    (skill / "SKILL.md").write_text("---\nname: a\n---\n\n# A\n")
+    (skill / "SKILL.md").write_text("---\nname: a\ndescription: d\n---\n\n# A\n")
     (skill / "scripts/run.py").write_text("#!/usr/bin/env python3\nprint(1)\n")
     (skill / "scripts/run.py").chmod(0o755)
     (skill / "data.json").write_text("{}\n")
     assert run(claude, codex, registry).returncode == 0
     md = (x_plugin / "skills/a/SKILL.md").read_text().splitlines()
-    assert md[:4] == ["---", "name: a", "---", ""] and md[4].startswith("<!-- Bản sinh tự động")
-    assert md[5:] == ["", "# A"]
+    assert md[:5] == ["---", "name: a", "description: d", "---", ""] and md[5].startswith("<!-- Bản sinh tự động")
+    assert md[6:] == ["", "# A"]
     py = (x_plugin / "skills/a/scripts/run.py")
     assert py.read_text().splitlines()[0] == "#!/usr/bin/env python3"
     assert py.read_text().splitlines()[1].startswith("# Bản sinh tự động") and py.stat().st_mode & 0o111

@@ -20,10 +20,13 @@
   (scope user, project, local ở mọi repo; hồ sơ `~/.claude` và `~/.claude-hand`) được
   `claude plugin marketplace update` và `claude plugin update` lên version nguồn; bản cài ở thư mục không
   còn thì bỏ qua và đếm. Phiên đang mở nạp code mới bằng `/reload-plugins` hoặc mở lại.
-- **Đồng bộ sang Codex:** plugin khai báo trong `scripts/codex-sync.json` (hiện `goal-rotation`, `machine-guard`, `naming-conventions`) được hook
-  `post-commit` tự chép sang checkout `../codex-plugins` (mỗi file có dòng chú thích "bản sinh tự động, sửa ở nguồn"), cài lại trong Codex và commit bên đó; `pre-push`
+- **Đồng bộ sang Codex:** plugin khai báo trong `scripts/codex-sync.json` được hook `post-commit` đưa sang checkout
+  `../codex-plugins`, cài lại trong Codex và commit bên đó. `goal-rotation`, `machine-guard`, `naming-conventions` chép nguyên
+  (dòng chú thích "bản sinh tự động, sửa ở nguồn"); `dev-workflow`, `summary-first-docs` ở chế độ port: gộp ba chiều từ mốc
+  `.codex-sync-base` để giữ phần riêng cho Codex (`$skill`, `DEV_WORKFLOW_ROOT`, `.codex/dev-workflow.toml`), xung đột thì báo
+  lỗi, không ghi; port tay xong chạy `python3 scripts/codex_sync.py <plugin> --set-base HEAD`. `pre-push`
   push `codex-plugins` main cùng lúc. Clone mới bật hook một lần: `git -C <thư-mục-repo> config core.hooksPath .githooks`.
-  README và CHANGELOG bên Codex cũng sinh tự động, từ `<plugin>/README.codex.md` và
+  Với plugin chép nguyên, README và CHANGELOG bên Codex cũng sinh tự động, từ `<plugin>/README.codex.md` và
   `<plugin>/plugins/<plugin>/CHANGELOG.md`. Kiểm lệch tay: `python3 scripts/codex_sync.py --check`;
   xem trước bản cài Claude cần cập nhật: `python3 scripts/claude_refresh.py --dry-run`.
 

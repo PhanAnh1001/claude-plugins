@@ -28,20 +28,20 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import codex_port  # noqa: E402  (sibling module; -I drops the script dir from sys.path)
+
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "scripts" / "codex-sync.json"
 CLAUDE_ROOT = REPO  # overridable for tests (--claude-root)
 SKIP = {"__pycache__", ".pytest_cache", ".DS_Store", ".ruff_cache"}
+BASE_FILE = ".codex-sync-base"  # port mode: Claude commit the Codex copy was synced from
 NOTE = "Bản sinh tự động từ claude-plugins: {origin}. Sửa ở nguồn đó, không sửa bản này."
-COMMENT = {".md": ("<!-- ", " -->"), ".py": ("# ", ""), ".sh": ("# ", ""),
-           ".js": ("// ", ""), ".mjs": ("// ", "")}
-FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
 
 
 def load_registry(path: Path = REGISTRY) -> dict:
@@ -63,20 +63,9 @@ def files_under(root: Path) -> dict[str, Path]:
 def render(path: Path, origin: str | None) -> bytes:
     """Content the Codex copy should hold: the source, plus the note when origin is given."""
     data = path.read_bytes()
-    style = COMMENT.get(path.suffix)
-    if origin is None or style is None:
+    if origin is None:
         return data
-    text = data.decode("utf-8")
-    line = f"{style[0]}{NOTE.format(origin=origin)}{style[1]}\n"
-    if path.suffix == ".md":
-        head = FRONTMATTER.match(text)
-        if head:
-            return (text[: head.end()] + "\n" + line + text[head.end():]).encode()
-        return (line + "\n" + text).encode()
-    if text.startswith("#!"):
-        first, _, rest = text.partition("\n")
-        return f"{first}\n{line}{rest}".encode()
-    return (line + text).encode()
+    return codex_port.annotate(data, path.suffix, NOTE.format(origin=origin))
 
 
 def plan(src: Path, dst: Path, origin: str | None = None) -> list[tuple[str, str]]:
@@ -122,7 +111,8 @@ def changed_plugins(registry: dict, rev: str) -> list[str]:
         capture_output=True, text=True, check=True,
     ).stdout.splitlines()
     return [name for name, e in registry.items()
-            if any(f.startswith(e["claude"] + "/") or f in e.get("files", {}) for f in out)]
+            if any(f.startswith(tuple(d + "/" for d in [e["claude"], *e.get("port_dirs", {})]))
+                   or f in e.get("files", {}) for f in out)]
 
 
 def sync_files(entry: dict, codex_root: Path, write: bool) -> tuple[list[str], list[str]]:
@@ -161,6 +151,9 @@ def commit(codex_root: Path, entries: dict[str, dict], rev: str) -> str:
         paths += [f"{e['codex']}/{sub}" for sub in e["paths"]]
         paths.append(f"{e['codex']}/.codex-plugin/plugin.json")
         paths += list(e.get("files", {}).values())
+        if e.get("mode") == "port":
+            paths.append(str(Path(e["codex"]).parent.parent / BASE_FILE))
+            paths += list(e.get("port_dirs", {}).values())
     git = ["git", "-C", str(codex_root)]
     subprocess.run(git + ["add", "--", *paths], check=True)
     if subprocess.run(git + ["diff", "--cached", "--quiet", "--", *paths]).returncode == 0:
@@ -168,6 +161,62 @@ def commit(codex_root: Path, entries: dict[str, dict], rev: str) -> str:
     msg = f"chore({','.join(entries)}): đồng bộ từ claude-plugins {rev}"
     subprocess.run(git + ["commit", "-q", "-m", msg, "--", *paths], check=True)
     return msg
+
+
+def mirror_entry(entry: dict, codex_root: Path, write: bool) -> list[str]:
+    changes = []
+    for sub in entry["paths"]:
+        src, dst = CLAUDE_ROOT / entry["claude"] / sub, codex_root / entry["codex"] / sub
+        origin = f"{entry['claude']}/{sub}"
+        actions = plan(src, dst, origin)
+        changes += [f"{a} {sub}/{rel}" for a, rel in actions]
+        if actions and write:
+            apply(src, dst, actions, origin)
+    return changes
+
+
+def head_sha() -> str:
+    return subprocess.run(["git", "-C", str(CLAUDE_ROOT), "rev-parse", "HEAD"],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def port_entry(entry: dict, codex_root: Path, write: bool, keep_conflicts: bool):
+    """Three-way merge (see codex_port). Returns (changes, conflicts, notes, new_base or None)."""
+    base_path = codex_root / Path(entry["codex"]).parent.parent / BASE_FILE
+    if not base_path.is_file():
+        raise RuntimeError(f"thiếu {base_path}; đặt mốc bằng --set-base <sha>")
+    base_sha, head = base_path.read_text().strip(), head_sha()
+    changes, conflicts, notes, pending = [], [], [], []
+    pairs = [(f"{entry['claude']}/{sub}", f"{entry['codex']}/{sub}") for sub in entry["paths"]]
+    for prefix, codex_dir in pairs + list(entry.get("port_dirs", {}).items()):
+        sub = codex_dir
+        dst = codex_root / codex_dir
+        ours = {rel: p.read_bytes() for rel, p in files_under(dst).items()}
+        result, c, n = codex_port.port_tree(codex_port.git_tree(CLAUDE_ROOT, base_sha, prefix), ours,
+                                            codex_port.git_tree(CLAUDE_ROOT, "HEAD", prefix),
+                                            prefix, entry.get("rewrite", []), entry.get("preamble", ""))
+        conflicts += [f"{sub}/{r}" for r in c]
+        notes += [f"{sub}/{x}" if ":" not in x else x.replace(": ", f": {sub}/") for x in n]
+        changes += [("delete" if v is None else "port") + f" {sub}/{rel}" for rel, v in result.items()]
+        pending.append((dst, CLAUDE_ROOT / prefix, result))
+    if write and (not conflicts or keep_conflicts):
+        for dst, src, result in pending:
+            for rel, data in result.items():
+                target = dst / rel
+                if data is None:
+                    target.unlink()
+                    continue
+                is_new = not target.exists()
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                if is_new and (src / rel).exists():
+                    shutil.copymode(src / rel, target)
+    new_base = None
+    if not conflicts and base_sha != head:
+        new_base = head
+        if write:
+            base_path.write_text(head + "\n")
+    return changes, conflicts, notes, new_base
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -180,6 +229,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--install", action="store_true")
     ap.add_argument("--commit", action="store_true")
+    ap.add_argument("--set-base", metavar="SHA", help="port mode: record SHA as the synced Claude commit")
+    ap.add_argument("--keep-conflicts", action="store_true",
+                    help="port mode: write files with conflict markers for manual resolution")
     args = ap.parse_args(argv)
 
     global CLAUDE_ROOT
@@ -198,30 +250,54 @@ def main(argv: list[str] | None = None) -> int:
     if not codex_root.is_dir():
         print(f"codex-sync: không thấy checkout Codex {codex_root}", file=sys.stderr)
         return 2
+    if args.set_base:
+        sha = subprocess.run(["git", "-C", str(CLAUDE_ROOT), "rev-parse", "--verify", args.set_base + "^{commit}"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        for name in names:
+            path = codex_root / Path(registry[name]["codex"]).parent.parent / BASE_FILE
+            path.write_text(sha + "\n")
+            print(f"codex-sync {name}: mốc đồng bộ = {sha[:7]}")
+        return 0
 
     drift, problems, synced = False, [], {}
     for name in names:
         entry = registry[name]
-        changes = []
-        for sub in entry["paths"]:
-            src, dst = CLAUDE_ROOT / entry["claude"] / sub, codex_root / entry["codex"] / sub
-            origin = f"{entry['claude']}/{sub}"
-            actions = plan(src, dst, origin)
-            changes += [f"{a} {sub}/{rel}" for a, rel in actions]
-            if actions and not args.check:
-                apply(src, dst, actions, origin)
+        write = not args.check
+        conflicts, notes, new_base = [], [], None
+        try:
+            if entry.get("mode") == "port":
+                changes, conflicts, notes, new_base = port_entry(entry, codex_root, write, args.keep_conflicts)
+            else:
+                changes = mirror_entry(entry, codex_root, write)
+        except (RuntimeError, subprocess.CalledProcessError, OSError) as exc:
+            problems.append(f"{name}: {exc}")
+            continue
+        if conflicts:
+            drift = True
+            how = "đã ghi file kèm dấu xung đột" if args.keep_conflicts and write else "chưa ghi gì"
+            problems.append(f"{name}: xung đột cần port tay ({how}): {', '.join(conflicts)}. Sửa xong chạy "
+                            f"--set-base HEAD rồi --install --commit")
+            continue
         manifest, want, have = manifest_versions(entry, codex_root)
         if want != have:
             changes.append(f"version {have} -> {want}")
-            if not args.check:
+            if write:
                 set_version(manifest, want)
-        package_changed = bool(changes)  # skills or version: Codex must reinstall
-        file_changes, file_errors = sync_files(entry, codex_root, write=not args.check)
+        package_changed = bool(changes)  # content or version: Codex must reinstall
+        file_changes, file_errors = sync_files(entry, codex_root, write=write)
         changes += file_changes
         problems += [f"{name}: {e}" for e in file_errors]
         drift |= bool(changes)
+        if new_base:
+            changes.append(f"mốc -> {new_base[:7]}")
         print(f"codex-sync {name}: " + ("; ".join(changes) if changes else "đã khớp"))
+        for note in notes:
+            print(f"codex-sync {name}: lưu ý {note}")
         if args.check:
+            continue
+        skill_problems = codex_port.check_skills(codex_root / entry["codex"])
+        if skill_problems:
+            problems += [f"{name}: Codex sẽ bỏ qua skill {p}" for p in skill_problems]
             continue
         synced[name] = entry
         if args.install and package_changed:

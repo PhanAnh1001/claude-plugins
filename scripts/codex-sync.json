@@ -34,5 +34,40 @@
       "naming-conventions/README.codex.md": "naming-conventions/README.md",
       "naming-conventions/plugins/naming-conventions/CHANGELOG.md": "naming-conventions/CHANGELOG.md"
     }
+  },
+  "dev-workflow": {
+    "mode": "port",
+    "claude": "dev-workflow/plugins/dev-workflow",
+    "codex": "dev-workflow/plugins/dev-workflow",
+    "paths": [
+      "skills",
+      "scripts",
+      "templates",
+      "hooks"
+    ],
+    "port_dirs": {
+      "dev-workflow/tests": "dev-workflow/tests"
+    },
+    "marketplace": "dev-workflow-local",
+    "rewrite": [
+      [
+        "\\$\\{CLAUDE_PLUGIN_ROOT\\}",
+        "${DEV_WORKFLOW_ROOT}"
+      ],
+      [
+        "dev-workflow:([a-z][a-z-]*)",
+        "$\\1"
+      ]
+    ],
+    "preamble": "Before running helpers, resolve `DEV_WORKFLOW_ROOT` to the plugin root: two directories above this skill directory (the directory containing `skills/`, `scripts/`, and `templates/`). Use that absolute path in commands; it is a shell variable you set, not a Codex-provided environment variable. Load sibling skills by reading `../<name>/SKILL.md` relative to this skill directory; `$<name>` denotes skill invocation when available."
+  },
+  "summary-first-docs": {
+    "mode": "port",
+    "claude": "summary-first-docs/plugins/summary-first-docs",
+    "codex": "summary-first-docs/plugins/summary-first-docs",
+    "paths": [
+      "skills"
+    ],
+    "marketplace": "summary-first-docs-local"
   }
 }
