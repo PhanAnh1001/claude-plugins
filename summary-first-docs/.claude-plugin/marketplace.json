@@ -8,7 +8,7 @@
     {
       "name": "summary-first-docs",
       "source": "./plugins/summary-first-docs",
-      "description": "Năm skill tài liệu dùng chung mọi dự án: structuring-documents (tóm tắt trước, top-down), citing-sources (dẫn nguồn http(s) kèm ngày dữ liệu), documenting-solutions (docs/solutions theo nhóm/nhánh), documenting-features (danh sách tính năng cho người dùng cuối, có trạng thái), saving-research (lưu nghiên cứu vào docs/research)."
+      "description": "Sáu skill dùng chung cho tài liệu và nghiên cứu, gồm viết tóm tắt trước, dẫn nguồn, cập nhật giải pháp và tính năng, lưu nghiên cứu, đọc và kiểm bài công khai trên X."
     }
   ]
 }

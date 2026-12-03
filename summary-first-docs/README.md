@@ -2,14 +2,14 @@
 
 ## Tóm tắt
 
-- **Mục đích:** marketplace Claude Code tự host (`summary-first-docs-local`) chứa plugin
-  **summary-first-docs**: năm skill viết tài liệu dùng chung cho mọi dự án, không phụ thuộc
-  repo nào.
-- **Năm skill:** `structuring-documents` (tóm tắt trước, top-down), `citing-sources` (dẫn nguồn
+- **Mục đích.** Marketplace Claude Code tự host (`summary-first-docs-local`) chứa plugin
+  **summary-first-docs** với sáu skill tài liệu và nghiên cứu dùng chung cho mọi dự án.
+- **Sáu skill.** `structuring-documents` (tóm tắt trước, top-down), `citing-sources` (dẫn nguồn
   `http(s)` kèm ngày dữ liệu), `documenting-solutions` (tài liệu giải pháp đang hiệu lực trong
   `docs/solutions/`), `documenting-features` (danh sách tính năng cho người dùng cuối, trạng thái
-  Đã có / Đang làm / Dự kiến), `saving-research` (lưu nghiên cứu vào `docs/research/`).
-- **Phiên bản:** 1.1.0. Không có hook, agent hay script; chỉ có skill.
+  Đã có / Đang làm / Dự kiến), `saving-research` (lưu nghiên cứu vào `docs/research/`) và
+  `reading-x-posts` (đọc, tìm và kiểm bài công khai trên X).
+- **Phiên bản.** 1.2.0. [Lịch sử phiên bản](CHANGELOG.md)
 - **Luật dự án ưu tiên:** đường dẫn, ngôn ngữ, giới hạn số dòng khai báo trong `AGENTS.md` /
   `CLAUDE.md` của dự án thắng giá trị mặc định của skill.
 - **Việc cần làm:** cài một lần ở scope `user` (mục Cài đặt); sau mỗi lần sửa skill thì tăng
@@ -26,9 +26,10 @@ plugins/summary-first-docs/
   skills/documenting-solutions/SKILL.md   tài liệu giải pháp + template.md (tiêu đề tiếng Việt)
   skills/documenting-features/SKILL.md    danh sách tính năng + template.md (khuôn tiếng Việt)
   skills/saving-research/SKILL.md         lưu nghiên cứu + template.md (khuôn báo cáo)
+  skills/reading-x-posts/SKILL.md         đọc và tìm bài công khai trên X
 ```
 
-## Năm skill
+## Sáu skill
 
 | Skill | Dùng khi | Kết quả |
 |---|---|---|
@@ -37,6 +38,7 @@ plugins/summary-first-docs/
 | `documenting-solutions` | xong một task, đổi/bỏ/thay một giải pháp | mỗi giải pháp một file `docs/solutions/<group>/<branch>/<solution>.md`, mục lục `docs/solutions/README.md` khớp cây thư mục |
 | `documenting-features` | bắt đầu dự án (lập), đầu task (đọc, nói task theo ngôn ngữ người dùng), cuối task (cập nhật); hỏi sản phẩm làm được gì | một bản kê cho mỗi nhóm người dùng (mặc định `docs/guides/features.md`, đường dẫn theo luật dự án): bảng nhóm có cột Trạng thái, mỗi tính năng đầu vào -> đầu ra, cách dùng, giới hạn; tính năng dự kiến tách riêng kèm nguồn |
 | `saving-research` | nghiên cứu nhiều nguồn, kể cả skill `deep-research` | `docs/research/<YYYY-MM-DD>-<slug>/report.md` + `notes/<topic>.md` + mục lục `docs/research/README.md` |
+| `reading-x-posts` | đọc link X, tìm bài hoặc kiểm bài để dẫn nguồn | URL gốc, tác giả, ngày đăng và phạm vi nội dung đã xác minh |
 
 Không có skill ghi quyết định: plugin không bắt buộc `docs/decisions.md` hay đánh số quyết
 định. Dự án có nhật ký quyết định riêng thì `documenting-solutions` link tới mục liên quan.

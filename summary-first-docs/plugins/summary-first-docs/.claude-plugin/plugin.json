@@ -1,7 +1,7 @@
 {
   "name": "summary-first-docs",
-  "version": "1.1.0",
-  "description": "Project-agnostic documentation skills: summary-first top-down structure, source citation with data dates, living solution docs, end-user feature lists with status, and research saved in the repo.",
+  "version": "1.2.0",
+  "description": "Project-agnostic documentation skills for summary-first writing, source citation, living docs, saved research, and verifying public X posts.",
   "author": {
     "name": "summary-first-docs"
   }

@@ -27,12 +27,11 @@
 | `jira-tools/` | `jira-tools-local` | `jira-tools` | CLI Jira Server (REST v2, PAT Bearer), skill `jira`, SessionStart hook |
 | `parallel-subagents/` | `parallel-subagents-local` | `parallel-subagents` | điều phối brain/hand: agent `hand`, hook bơm policy |
 | `statusline/` | `statusline-local` | `statusline` | thanh trạng thái 3 dòng (thư mục/nhánh git; model, tokens, ctx, skill gần nhất; rate limit), skill `setup` |
-| `summary-first-docs/` | `summary-first-docs-local` | `summary-first-docs` | năm skill tài liệu dùng chung mọi dự án |
+| `summary-first-docs/` | `summary-first-docs-local` | `summary-first-docs` | sáu skill tài liệu và nghiên cứu dùng chung mọi dự án |
 
 ### summary-first-docs
 
-Năm skill, không hook, không agent; đường dẫn và ngôn ngữ theo `AGENTS.md` / `CLAUDE.md` của
-dự án nếu có:
+Sáu skill dùng đường dẫn và ngôn ngữ theo `AGENTS.md` / `CLAUDE.md` của từng dự án.
 
 - `structuring-documents`: mọi tài liệu mở bằng tóm tắt (mục đích, kết luận/quyết định, con số
   chính, việc người đọc cần làm), trình bày top-down nhóm -> nhánh.
@@ -45,6 +44,7 @@ dự án nếu có:
   Đang làm / Dự kiến; lập khi bắt đầu dự án, đọc đầu task, cập nhật cuối task.
 - `saving-research`: nghiên cứu nhiều nguồn lưu ở `docs/research/<YYYY-MM-DD>-<slug>/`
   (`report.md`, `notes/<topic>.md`) và mục lục `docs/research/README.md`.
+- `reading-x-posts` đọc bài công khai theo URL, tìm theo chủ đề và ghi phần nội dung đã kiểm.
 
 ## Cài đặt
 
