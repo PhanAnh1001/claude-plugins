@@ -4,5 +4,11 @@
     "codex": "machine-guard/plugins/machine-guard",
     "paths": ["skills"],
     "marketplace": "machine-guard-local"
+  },
+  "naming-conventions": {
+    "claude": "naming-conventions/plugins/naming-conventions",
+    "codex": "naming-conventions/plugins/naming-conventions",
+    "paths": ["skills"],
+    "marketplace": "naming-conventions-local"
   }
 }

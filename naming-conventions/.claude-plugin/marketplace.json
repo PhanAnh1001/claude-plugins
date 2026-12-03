@@ -1,0 +1,14 @@
+{
+  "name": "naming-conventions-local",
+  "owner": {
+    "name": "PhanAnh1001"
+  },
+  "description": "Marketplace Claude Code giữ mọi tên máy đọc bằng tiếng Anh, chữ tiếng Việt chỉ ở nhãn và tài liệu.",
+  "plugins": [
+    {
+      "name": "naming-conventions",
+      "source": "./plugins/naming-conventions",
+      "description": "English machine-facing names (keys, columns, codes, files); human text in the project language."
+    }
+  ]
+}

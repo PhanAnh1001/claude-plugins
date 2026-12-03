@@ -8,7 +8,7 @@
   `https://github.com/PhanAnh1001/claude-plugins.git`) chứa mọi plugin; các thư mục plugin không
   có git repo riêng. `parallel-subagents` trước đây là repo riêng `brain-hand-plugins`, `dev-workflow` cũng từng là
   repo riêng, nay đều gộp vào đây; lịch sử git cũ của chúng (và của `jira-tools`) không được giữ.
-- **Plugin hiện có (7):** `dev-workflow`, `hybrid-hands`, `jira-tools`, `machine-guard`, `parallel-subagents`,
+- **Plugin hiện có (8):** `dev-workflow`, `hybrid-hands`, `jira-tools`, `machine-guard`, `naming-conventions`, `parallel-subagents`,
   `statusline`, `summary-first-docs`. `hybrid-hands` và `parallel-subagents` thay thế nhau, bật
   theo từng dự án (scope project).
 - **Cài đặt:** clone repo này, rồi mỗi plugin hai lệnh
@@ -17,7 +17,7 @@
   từng thư mục con.
 - **Việc cần làm khi sửa plugin:** tăng `version` trong `plugin.json`, chạy
   `claude plugin validate`, rồi `claude plugin marketplace update` và `claude plugin update`.
-- **Đồng bộ sang Codex:** plugin khai báo trong `scripts/codex-sync.json` (hiện `machine-guard`) được hook
+- **Đồng bộ sang Codex:** plugin khai báo trong `scripts/codex-sync.json` (hiện `machine-guard`, `naming-conventions`) được hook
   `post-commit` tự chép sang checkout `../codex-plugins`, cài lại trong Codex và commit bên đó; `pre-push`
   push `codex-plugins` main cùng lúc. Clone mới bật hook một lần: `git -C <thư-mục-repo> config core.hooksPath .githooks`.
   Kiểm lệch tay: `python3 scripts/codex_sync.py --check`.
@@ -30,6 +30,7 @@
 | `hybrid-hands/` | `hybrid-hands-local` | `hybrid-hands` | brain/hand lai: agent `hand`, lệnh `hand-ext` (hand ngoài trên gói subscription thứ hai: Codex gói ChatGPT, Claude tài khoản thứ hai, OpenCode Go; không API key, theo dõi hạn mức), lệnh `side-session` (phiên phụ), skill `ext-hand`, `side-session`, hook bơm policy; cài scope project thay cho `parallel-subagents` |
 | `jira-tools/` | `jira-tools-local` | `jira-tools` | CLI Jira Server (REST v2, PAT Bearer), skill `jira`, SessionStart hook |
 | `machine-guard/` | `machine-guard-local` | `machine-guard` | giữ máy không cạn bộ nhớ: skill `safe-search` (tìm an toàn, `mem_guard.py` trần RAM cho lệnh nặng) và `panic-diagnosis` (`panic_report.py` tóm tắt panic macOS) |
+| `naming-conventions/` | `naming-conventions-local` | `naming-conventions` | skill `english-names`: mọi tên máy đọc (khoá, cột, mã, tên file, định danh) bằng tiếng Anh, chữ tiếng Việt chỉ ở nhãn, thông báo, tài liệu |
 | `parallel-subagents/` | `parallel-subagents-local` | `parallel-subagents` | điều phối brain/hand: agent `hand`, hook bơm policy |
 | `statusline/` | `statusline-local` | `statusline` | thanh trạng thái 3 dòng (thư mục/nhánh git; model, tokens, ctx, skill gần nhất; rate limit), skill `setup` |
 | `summary-first-docs/` | `summary-first-docs-local` | `summary-first-docs` | sáu skill tài liệu và nghiên cứu dùng chung mọi dự án |
