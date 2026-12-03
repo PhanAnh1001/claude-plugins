@@ -1,0 +1,14 @@
+{
+  "name": "machine-guard-local",
+  "owner": {
+    "name": "PhanAnh1001"
+  },
+  "description": "Marketplace Claude Code giữ máy không cạn bộ nhớ và chẩn đoán panic macOS.",
+  "plugins": [
+    {
+      "name": "machine-guard",
+      "source": "./plugins/machine-guard",
+      "description": "Tìm kiếm an toàn bộ nhớ, bọc lệnh nặng bằng trần RAM, chẩn đoán kernel panic macOS."
+    }
+  ]
+}
