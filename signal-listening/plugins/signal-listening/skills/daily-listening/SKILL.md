@@ -73,7 +73,7 @@ python3 -I S/signals.py render catalogue
 
 1. Mở file bản tin vừa sinh, viết phần nhận định **bên trong khối `notes`**: khoảng tin và số ứng viên → số tín hiệu, 3–5 tín hiệu chính, ảnh hưởng tới từng quyết định, thảo luận công khai làm đổi cách hiểu, nguồn lỗi, điều còn chưa xác minh. Không sửa khối `signals`; chạy lại `render` sẽ ghi đè khối đó và giữ nguyên `notes`.
 2. `scorecard` in `review_needed` cho từng quyết định. Khi một quyết định bật cờ này: **không tự sửa hiện trạng quyết định**; ghi mục "Cần chủ dự án xem lại" ở đầu khối `notes`, liệt kê các câu chuyện gây ra, và nêu trong báo cáo cuối lượt. Chỉ chủ dự án đổi hiện trạng một quyết định.
-3. Thứ Hai (hoặc ngày đầu chạy trong tuần): `render weekly --date <một ngày của tuần trước>`. Ngày đầu chạy trong tháng: `render monthly --month <tháng trước>` rồi đọc bảng `source-stats`; truy vấn nhiều ứng viên mà 30 ngày không ra tín hiệu nào thì đề xuất sửa trong phần nhận định (không tự xoá truy vấn).
+3. Tổng hợp kỳ trước, chỉ khi trang của kỳ đó chưa có và sổ có tín hiệu trong kỳ (`signals.py query --since <đầu kỳ> --until <cuối kỳ>` khác rỗng): tuần ISO trước → `render weekly --date <một ngày của tuần trước>`; tháng trước → `render monthly --month <YYYY-MM>` rồi đọc bảng `source-stats`; truy vấn nhiều ứng viên mà 30 ngày không ra tín hiệu nào thì đề xuất sửa trong phần nhận định (không tự xoá truy vấn). Kỳ đang chạy dở không render.
 
 ## 6. Kiểm, commit, đóng lượt
 

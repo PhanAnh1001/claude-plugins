@@ -23,7 +23,7 @@ def decision_table(project: Project, signals: list[dict], page, decisions: dict)
             groups[impact["id"], impact["direction"]].add(row["id"])
     return markdown_table([label(key) for key in ("decision", "direction", "signals")],
                           [(decision_link(project, page, decisions, identifier), label(direction), len(ids))
-                           for (identifier, direction), ids in sorted(groups.items())])
+                           for (identifier, direction), ids in sorted(groups.items())], label("none"))
 
 
 def daily_body(project: Project, signals: list[dict], page, decisions: dict) -> str:
@@ -56,12 +56,14 @@ def periodic_body(project: Project, rows: list[dict], start: date, end: date, pa
         "top_entities": "\n".join(f"- {markdown_text(names.get(key, {}).get('name', key))} · {count}"
                                   for key, count in sorted(entities.items(), key=lambda item: (-item[1], item[0]))),
         "by_branch": markdown_table([project.label("branch"), project.label("signals")],
-                                    [(markdown_text(key), count) for key, count in sorted(branches.items())]),
+                                    [(markdown_text(key), count) for key, count in sorted(branches.items())],
+                                    project.label("none")),
     }
     if monthly:
         sections["source_stats"] = source_stats_md(
             project, source_stats(project, rows, start.isoformat(), end.isoformat()))
-    return "\n\n".join(f"## {project.label(key)}\n\n{body}" for key, body in sections.items())
+    return "\n\n".join(f"## {project.label(key)}\n\n{body or project.label('none')}"
+                         for key, body in sections.items())
 
 
 def write_page(project: Project, page, title: str, body: str):
@@ -128,7 +130,8 @@ def render_catalogue(project: Project, rows: list[dict]):
         "monthly_updates": [f"- {relative_link(path.parent.parent.name + '-' + path.parent.name, path, page)}"
                             for path in months],
     }
-    body = "\n\n".join(f"## {project.label(key)}\n\n" + "\n".join(lines) for key, lines in sections.items())
+    body = "\n\n".join(f"## {project.label(key)}\n\n" + ("\n".join(lines) or project.label("none"))
+                         for key, lines in sections.items())
     with locked(project.lock_path("updates")):
         content = page.read_bytes().decode("utf-8") if page.exists() else f"# {project.label('catalogue')}\n"
         write_text(page, replace_block(content, "catalogue", body, len(content)))

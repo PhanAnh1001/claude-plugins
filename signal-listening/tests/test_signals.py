@@ -58,3 +58,21 @@ class SignalTest(ProjectTest):
         self.assertEqual(state["seen"], {"prior": "2000-01-01", "candidate-1": OLD_DAY})
         stats = json.loads(self.cli("signals", "source-stats", "--since", OLD_DAY, "--until", OLD_DAY).stdout)
         self.assertEqual((stats[0]["candidates"], stats[0]["signals"], stats[0]["signals_with_decisions"]), (1, 1, 1))
+
+    def test_empty_sections_say_none_and_vietnamese_percent(self):
+        self.save(f"cache/daily/{DAY}/candidates.json", {
+            "date": DAY, "items": [{"id": "c-1", "source": "news", "query_id": "q"},
+                                   {"id": "c-2", "source": "news", "query_id": "q"},
+                                   {"id": "c-3", "source": "news", "query_id": "q"}],
+        })
+        self.cli("signals", "add", "--file", "-", data=signal("first-pilot", "First", candidate_ids=["c-1"]))
+        self.cli("signals", "render", "daily", "--date", "2026-12-05")
+        empty_day = (self.root / "docs/updates/2026/12/2026-12-05.md").read_text()
+        self.assertIn("## Ảnh hưởng đến quyết định\n\nChưa có.\n", empty_day)
+        self.cli("signals", "render", "monthly", "--month", "2026-12")
+        month = (self.root / "docs/updates/2026/12/README.md").read_text()
+        self.assertIn("## Câu chuyện xuất hiện nhiều ngày\n\nChưa có.\n", month)
+        self.assertIn("| 33,3% |", month)
+        self.cli("signals", "render", "catalogue")
+        catalogue = (self.root / "docs/updates/README.md").read_text()
+        self.assertIn("## Bản tin tuần\n\nChưa có.\n", catalogue)

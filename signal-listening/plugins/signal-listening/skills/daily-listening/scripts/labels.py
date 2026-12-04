@@ -54,6 +54,7 @@ LABELS = {
     "missing_log": ("Thiếu marker nhật ký của", "Missing log markers for"),
     "missing_config": ("Thiếu cấu hình. Tạo từ", "Missing configuration. Create it from"),
     "unknown": ("Chưa rõ", "Unknown"),
+    "none": ("Chưa có.", "None."),
     "supports": ("Củng cố", "Supports"),
     "weakens": ("Làm suy yếu", "Weakens"),
     "new-option": ("Phương án mới", "New option"),

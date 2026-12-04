@@ -12,7 +12,11 @@ from ledger import decision_metadata
 LATEST_LOG_SIZE = 10
 
 
-def markdown_table(headers, rows) -> str:
+def markdown_table(headers, rows, empty: str | None = None) -> str:
+    """Return ``empty`` instead of a header-only table when there are no rows."""
+    rows = list(rows)
+    if not rows and empty is not None:
+        return empty
     result = ["| " + " | ".join(headers) + " |", "| " + " | ".join("---" for _ in headers) + " |"]
     result.extend("| " + " | ".join(map(str, row)) + " |" for row in rows)
     return "\n".join(result)
@@ -79,7 +83,7 @@ def scorecard_md(project: Project, data: dict, page: Path, decisions: dict) -> s
         rows.append((decision_link(project, page, decisions, identifier), *cells,
                      f"**{label('yes')}**" if result["review_needed"] else label("no")))
     return markdown_table([label("decision"), *(f"{days} {label('days')}" for days in windows),
-                           label("review_needed")], rows)
+                           label("review_needed")], rows, label("none"))
 
 
 def decision_link(project: Project, page: Path | None, decisions: dict, identifier: str) -> str:
@@ -197,9 +201,15 @@ def source_stats(project: Project, signals: list[dict], since: str | None, until
     return result
 
 
+def percent(project: Project, value: float) -> str:
+    text = f"{value:.1%}"
+    return text.replace(".", ",") if project["language"] == "vi" else text
+
+
 def source_stats_md(project: Project, rows: list[dict]) -> str:
     return markdown_table(
         [project.label(key) for key in ("source", "query", "candidates", "signals", "with_decisions", "rate")],
         [(markdown_text(row["source"]), markdown_text(row["query_id"]), row["candidates"],
-          row["signals"], row["signals_with_decisions"], f"{row['rate']:.1%}") for row in rows],
+          row["signals"], row["signals_with_decisions"], percent(project, row["rate"])) for row in rows],
+        project.label("none"),
     )
