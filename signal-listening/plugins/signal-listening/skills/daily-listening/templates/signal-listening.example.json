@@ -1,0 +1,99 @@
+{
+  "name": "my-topic",
+  "cache_dir": "~/.cache/signal-listening/my-topic",
+  "language": "vi",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "knowledge": {
+    "root": "docs",
+    "depth": 2,
+    "catalogue": "README.md",
+    "skip": [
+      "visual",
+      "sources",
+      "updates",
+      "signals",
+      "specs"
+    ]
+  },
+  "decisions": {
+    "file": "docs/decisions.md",
+    "id_pattern": "^D[0-9]+$"
+  },
+  "ledger": {
+    "dir": "docs/signals",
+    "entities": "docs/signals/entities.json"
+  },
+  "updates": {
+    "dir": "docs/updates",
+    "catalogue_days": 14
+  },
+  "sources": {
+    "queries": "docs/sources/queries.json",
+    "enabled": [
+      "news",
+      "hn"
+    ],
+    "commands": []
+  },
+  "limits": {
+    "max_signals_per_day": 25
+  },
+  "raw": {
+    "compress_after_days": 7
+  },
+  "scorecard": {
+    "windows": [
+      7,
+      30,
+      90
+    ],
+    "review": {
+      "window_days": 30,
+      "min_stories": 2,
+      "directions": [
+        "weakens",
+        "new-option"
+      ],
+      "evidence": [
+        "independently-verified",
+        "self-reported"
+      ]
+    }
+  },
+  "enums": {
+    "stage": [
+      "demo",
+      "benchmark",
+      "trial",
+      "routine",
+      "announcement",
+      "market-data",
+      "opinion"
+    ],
+    "site": [
+      "simulation",
+      "lab",
+      "customer-site",
+      "exhibition",
+      "unknown"
+    ],
+    "evidence": [
+      "independently-verified",
+      "self-reported",
+      "vendor-opinion",
+      "anecdotal",
+      "inferred",
+      "unverified"
+    ],
+    "direction": [
+      "supports",
+      "weakens",
+      "new-option"
+    ],
+    "access": [
+      "public",
+      "mirror",
+      "login"
+    ]
+  }
+}

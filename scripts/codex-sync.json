@@ -69,5 +69,17 @@
       "skills"
     ],
     "marketplace": "summary-first-docs-local"
+  },
+  "signal-listening": {
+    "claude": "signal-listening/plugins/signal-listening",
+    "codex": "signal-listening/plugins/signal-listening",
+    "paths": [
+      "skills"
+    ],
+    "marketplace": "signal-listening-local",
+    "files": {
+      "signal-listening/README.codex.md": "signal-listening/README.md",
+      "signal-listening/plugins/signal-listening/CHANGELOG.md": "signal-listening/CHANGELOG.md"
+    }
   }
 }

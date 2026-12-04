@@ -1,0 +1,101 @@
+{
+  "defaults": {
+    "window_days": 2,
+    "max_items_per_query": 15,
+    "pause_seconds": 1.5
+  },
+  "editions": {
+    "en": {
+      "hl": "en-US",
+      "gl": "US",
+      "ceid": "US:en"
+    },
+    "vi": {
+      "hl": "vi",
+      "gl": "VN",
+      "ceid": "VN:vi"
+    }
+  },
+  "queries": [
+    {
+      "id": "field-trials",
+      "branch": "topic/overview",
+      "lang": "en",
+      "q": "field trial evaluation"
+    },
+    {
+      "id": "public-reports",
+      "branch": "topic/overview",
+      "lang": "vi",
+      "q": "báo cáo đánh giá thí điểm"
+    }
+  ],
+  "hn_queries": [
+    {
+      "id": "open-datasets",
+      "branch": "topic/overview",
+      "q": "open datasets"
+    },
+    {
+      "id": "case-studies",
+      "branch": "topic/overview",
+      "q": "case study"
+    }
+  ],
+  "events": [
+    {
+      "id": "spring-forum",
+      "name": "Diễn đàn mùa xuân",
+      "start": "2027-03-10",
+      "end": "2027-03-11",
+      "lead_days": 2,
+      "tail_days": 1,
+      "branches": [
+        "topic/overview"
+      ],
+      "queries": [
+        {
+          "lang": "en",
+          "q": "spring forum field trial"
+        }
+      ]
+    },
+    {
+      "id": "autumn-workshop",
+      "name": "Hội thảo mùa thu",
+      "start": "2027-09-10",
+      "end": "2027-09-11",
+      "lead_days": 2,
+      "tail_days": 1,
+      "branches": [
+        "topic/overview"
+      ],
+      "queries": [
+        {
+          "lang": "vi",
+          "q": "hội thảo mùa thu báo cáo đánh giá"
+        }
+      ]
+    }
+  ],
+  "login_sources": [
+    {
+      "id": "member-library",
+      "name": "Thư viện thành viên",
+      "url": "https://example.org/library?q={q}",
+      "branches": "*",
+      "lang": "en",
+      "max_tasks": 2
+    },
+    {
+      "id": "member-forum",
+      "name": "Diễn đàn thành viên",
+      "url": "https://example.org/forum?q={q}",
+      "branches": [
+        "topic/overview"
+      ],
+      "lang": "vi",
+      "max_tasks": 2
+    }
+  ]
+}

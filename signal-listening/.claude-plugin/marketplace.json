@@ -1,0 +1,14 @@
+{
+  "name": "signal-listening-local",
+  "owner": {
+    "name": "PhanAnh1001"
+  },
+  "description": "Thu ứng viên tin hằng ngày và duy trì sổ tín hiệu theo quyết định.",
+  "plugins": [
+    {
+      "name": "signal-listening",
+      "source": "./plugins/signal-listening",
+      "description": "Thu ứng viên tin hằng ngày và duy trì sổ tín hiệu theo quyết định."
+    }
+  ]
+}
