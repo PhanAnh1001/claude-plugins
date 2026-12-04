@@ -1,6 +1,6 @@
 # claude-plugins
 
-Cập nhật 2026-12-04 · commit `332222f`
+Cập nhật 2026-12-05 · commit `7b1a1d2`
 
 ## Tóm tắt
 
@@ -8,7 +8,7 @@ Cập nhật 2026-12-04 · commit `332222f`
 - **Plan:** 9 đang mở, 3 xong / 12 plan.
 - **Đang chạy:** Plan: đồng bộ tài sản tài khoản (70%), Plan: hh-store (giai đoạn 1 + 2) (67%), Plan: hand-ext lưu brief/prompt/meta/timestamp và lệnh đo test code (hybrid-hands 0.22.0) (67%).
 - **Việc kế tiếp:** P1.2 — overlay Codex và ranh giới: file dự kiến account_sync_manifest.py, account_sync_as… — _Plan: đồng bộ tài sản tài kho…_.
-- **Hoạt động 14 ngày:** 59 commit.
+- **Hoạt động 14 ngày:** 61 commit.
 
 ## Ghi chú (giữ tay)
 
@@ -57,10 +57,10 @@ pie showData
 
 ## Hoạt động 14 ngày qua
 
-59 commit.
+61 commit.
 
+- 2026-12-04 7b1a1d2 fix(signal-listening): ghi "Chưa có." cho mục rỗng, tỷ lệ dấu phẩy tiếng Việt 0.1.1
+- 2026-12-04 c431cbc feat(signal-listening): plugin lắng nghe tín hiệu hằng ngày theo cấu hình repo 0.1.0
+- 2026-12-04 41a2ca9 docs(status): tự cập nhật trang tình hình
 - 2026-12-03 332222f docs(status): tự cập nhật trang tình hình
 - 2026-12-03 de16821 fix(dev-workflow): 0.13.1 rút gọn mô tả skill jira-workflow dưới 1024 ký tự
-- 2026-12-03 3c1a373 feat(dev-workflow): 0.13.0 estimate theo thời gian phiên đo được, hiệu chỉnh bằng giờ log của issue cũ
-- 2026-12-03 57ba784 feat(codex-sync): chế độ port gộp ba chiều cho dev-workflow, summary-first-docs
-- 2026-12-03 f08c4f0 feat(plugin-sync): hook tự cập nhật mọi bản cài Claude, README/CHANGELOG Codex sinh tự động
