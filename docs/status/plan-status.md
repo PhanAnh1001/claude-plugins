@@ -1,6 +1,6 @@
 # claude-plugins
 
-Cập nhật 2026-12-05 · commit `7b1a1d2`
+Cập nhật 2026-12-05 · commit `c59beba`
 
 ## Tóm tắt
 
@@ -59,8 +59,8 @@ pie showData
 
 61 commit.
 
+- 2026-12-04 c59beba docs(status): tự cập nhật trang tình hình
 - 2026-12-04 7b1a1d2 fix(signal-listening): ghi "Chưa có." cho mục rỗng, tỷ lệ dấu phẩy tiếng Việt 0.1.1
 - 2026-12-04 c431cbc feat(signal-listening): plugin lắng nghe tín hiệu hằng ngày theo cấu hình repo 0.1.0
 - 2026-12-04 41a2ca9 docs(status): tự cập nhật trang tình hình
 - 2026-12-03 332222f docs(status): tự cập nhật trang tình hình
-- 2026-12-03 de16821 fix(dev-workflow): 0.13.1 rút gọn mô tả skill jira-workflow dưới 1024 ký tự
